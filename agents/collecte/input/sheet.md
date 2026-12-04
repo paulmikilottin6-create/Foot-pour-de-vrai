@@ -1,0 +1,21 @@
+# Google Sheets « Foot pour de vrai — Données »
+
+- ID : `1pCzoEM_nwtLhBIj2NsQOvK_xoy0Ay2HAGpytLQBqcYU`
+- Lien : https://docs.google.com/spreadsheets/d/1pCzoEM_nwtLhBIj2NsQOvK_xoy0Ay2HAGpytLQBqcYU/edit
+- La ligne 1 de chaque onglet contient les en-têtes : ne jamais la modifier.
+
+| Onglet | Colonnes (A → …) | Mode d'écriture |
+|---|---|---|
+| Scores | competition, journee, date, domicile, score_dom, score_ext, exterieur, buteurs, statut | remplacé |
+| Classements | competition, rang, equipe, points, joues, gagnes, nuls, perdus, bp, bc, diff, forme_5 | remplacé |
+| Buteurs | competition, rang, joueur, equipe, buts, passes, matchs | remplacé |
+| Calendrier | competition, date, heure_paris, domicile, exterieur, enjeu | remplacé |
+| Statistiques | competition, indicateur, valeur, equipe_ou_joueur | remplacé |
+| Articles | type (grand / synthese), titre, chapeau, texte, sujet (match / blessure / transfert / polemique), competition, sources, date | remplacé |
+| Sources | journal, url, statut, date_heure, remarque | mis à jour (ligne 2 = dernier_passage, date en D2) |
+
+## Formats
+- `buteurs` : `Nom 12', Nom 67' (sp)` ; un côté domicile et un côté extérieur, séparés par ` / `
+- `forme_5` : 5 lettres, la plus récente à droite, par exemple `VVNDV`
+- `statut` (Scores) : `termine`, `reporte` ou `annule`
+- `texte` (Articles) : paragraphes séparés par une ligne vide, intertitres commençant par `## `
