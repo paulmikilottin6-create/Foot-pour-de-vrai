@@ -13,7 +13,8 @@
 Utilise toujours ces codes dans la colonne `competition` du Sheet.
 
 ## Période
-Tout ce qui s'est passé depuis le passage précédent : le week-end pour le passage du lundi, la semaine pour celui du vendredi.
+- Matchs : la dernière journée jouée de chaque championnat (Scores) et la prochaine journée (Calendrier), et non les matchs de la semaine.
+- Articles et veille : tout ce qui s'est passé depuis le passage précédent.
 
 ## Articles : 3 par passage (6 par semaine)
 - 1 grand article de 400 à 600 mots

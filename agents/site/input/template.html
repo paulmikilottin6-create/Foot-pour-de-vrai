@@ -49,6 +49,7 @@ main{padding:10px 0 60px}
 h2.sec{font-family:var(--display);font-weight:400;font-size:clamp(30px,4vw,44px);line-height:1;text-transform:uppercase;margin:34px 0 14px}
 .comp-title{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:400;font-size:28px;text-transform:uppercase;margin:34px 0 12px;line-height:1}
 .comp-title .bar{width:8px;height:28px;border-radius:2px}
+h3.journee{font-size:18px;font-weight:800;margin:22px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
 
 /* À la une */
 .hero{background:var(--ink);color:var(--paper);margin-top:18px;border-radius:4px;overflow:hidden;display:grid;grid-template-columns:1fr}
@@ -229,6 +230,20 @@ function brief(a){
     <h3>${esc(a.titre)}</h3>${a.chapeau?`<p><strong>${esc(a.chapeau)}</strong></p>`:""}${texte(a.texte)}${sources(a.sources)}</article>`;
 }
 
+function labelJournee(j){
+  const t = String(j??"").trim(); if(!t) return "";
+  if(/^\d+$/.test(t)) return t==="1" ? "1re journée" : `${t}e journée`;
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function parJournee(ms){
+  const groupes = [];
+  for(const m of ms){
+    const k = String(m.journee??"").trim();
+    let g = groupes.find(x=>x.k===k); if(!g){ g={k, ms:[]}; groupes.push(g); }
+    g.ms.push(m);
+  }
+  return groupes.sort((a,b)=>{ const na=Number(a.k), nb=Number(b.k); return (isNaN(na)||isNaN(nb)) ? a.ms[0].date.localeCompare(b.ms[0].date) : na-nb; });
+}
 function renderScores(){
   let h = "";
   for(const c of ORDER){
@@ -236,12 +251,15 @@ function renderScores(){
     const ms = DATA.scores.filter(m=>m.competition===c).sort((a,b)=>a.date.localeCompare(b.date));
     if(!ms.length) continue;
     h += `<h2 class="comp-title"><span class="bar" style="background:${col(c)}"></span>${esc(nomComp(c))}</h2>`;
-    let jour = "";
-    for(const m of ms){
-      if(m.date!==jour){ jour=m.date; h += `<p class="day">${dateLongue(jour)}</p>`; }
-      const d=num(m.score_dom), e=num(m.score_ext);
-      const cd = d>e?"win":d<e?"lose":"", ce = e>d?"win":e<d?"lose":"";
-      h += `<div class="match"><span class="h ${cd}">${esc(m.domicile)}</span><span class="score">${esc(m.score_dom)} - ${esc(m.score_ext)}</span><span class="a ${ce}">${esc(m.exterieur)}</span>${m.buteurs?`<span class="buts">${esc(m.buteurs)}</span>`:""}</div>`;
+    for(const g of parJournee(ms)){
+      if(g.k) h += `<h3 class="journee">${esc(labelJournee(g.k))}</h3>`;
+      let jour = "";
+      for(const m of g.ms){
+        if(m.date!==jour){ jour=m.date; h += `<p class="day">${dateLongue(jour)}</p>`; }
+        const d=num(m.score_dom), e=num(m.score_ext);
+        const cd = d>e?"win":d<e?"lose":"", ce = e>d?"win":e<d?"lose":"";
+        h += `<div class="match"><span class="h ${cd}">${esc(m.domicile)}</span><span class="score">${esc(m.score_dom)} - ${esc(m.score_ext)}</span><span class="a ${ce}">${esc(m.exterieur)}</span>${m.buteurs?`<span class="buts">${esc(m.buteurs)}</span>`:""}</div>`;
+      }
     }
   }
   return h || vide("Pas de match joué sur cette compétition depuis la dernière mise à jour.");
@@ -278,15 +296,21 @@ function renderClassements(){
 }
 
 function renderCalendrier(){
-  const ms = DATA.calendrier.filter(m=>garde(m.competition)).sort((a,b)=>(a.date+a.heure_paris).localeCompare(b.date+b.heure_paris));
-  if(!ms.length) return vide("Pas de match programmé sur cette compétition avant la prochaine mise à jour.");
-  let h = "", jour = "";
-  for(const m of ms){
-    if(m.date!==jour){ jour=m.date; h += `<h2 class="sec">${dateLongue(jour)}</h2>`; }
-    const lead = /leader/i.test(m.enjeu||"");
-    h += `<div class="fixture" style="border-left:5px solid ${col(m.competition)}"><span class="hr">${esc(m.heure_paris)}</span><div><div class="teams">${esc(m.domicile)} <span class="vs">contre</span> ${esc(m.exterieur)}</div><p class="mini" style="margin:4px 0 0"><span class="dot" style="background:${col(m.competition)}"></span>${esc(nomComp(m.competition))}${m.enjeu?` <span class="enjeu ${lead?"lead":""}">${esc(m.enjeu)}</span>`:""}</p></div></div>`;
+  let h = "";
+  for(const c of ORDER){
+    if(!garde(c)) continue;
+    const ms = DATA.calendrier.filter(m=>m.competition===c).sort((a,b)=>(a.date+a.heure_paris).localeCompare(b.date+b.heure_paris));
+    if(!ms.length) continue;
+    h += `<h2 class="comp-title"><span class="bar" style="background:${col(c)}"></span>${esc(nomComp(c))}</h2>`;
+    for(const g of parJournee(ms)){
+      if(g.k) h += `<h3 class="journee">${esc(labelJournee(g.k))}</h3>`;
+      for(const m of g.ms){
+        const lead = /leader/i.test(m.enjeu||"");
+        h += `<div class="fixture" style="border-left:5px solid ${col(c)}"><span class="hr">${esc(m.heure_paris)}</span><div><div class="teams">${esc(m.domicile)} <span class="vs">contre</span> ${esc(m.exterieur)}</div><p class="mini" style="margin:4px 0 0">${dateLongue(m.date)}${m.enjeu?` <span class="enjeu ${lead?"lead":""}">${esc(m.enjeu)}</span>`:""}</p></div></div>`;
+      }
+    }
   }
-  return h;
+  return h || vide("Pas de match programmé sur cette compétition avant la prochaine mise à jour.");
 }
 
 function renderStats(){

@@ -8,11 +8,13 @@ Avant tout, lis les règles communes dans `/CLAUDE.md` à la racine du dépôt.
 
 1. **Mémoire** : lis dans l'ordre `input/sources.md`, `input/perimetre.md`, `input/sheet.md`, `memory/MEMORY.md`, `memory/feedback.md`, les 3 dernières fiches de `memory/journal/` et les 2 derniers fichiers de `output/`. Note les sujets déjà traités, pour ne pas les répéter.
 2. **Période** : lis la cellule `Sources!D2` (ligne `dernier_passage`). La période va de cette date jusqu'à maintenant. Si la cellule est vide, prends les 4 derniers jours.
-3. **Données chiffrées**, pour chacune des 6 compétitions de `perimetre.md` :
-   - les scores des matchs terminés sur la période, avec les buteurs ;
+3. **Données chiffrées**, pour chacune des 6 compétitions de `perimetre.md`. Le site affiche les matchs **par journée de championnat**, pas par semaine :
+   - **Scores** : tous les matchs de la **dernière journée jouée**, avec son numéro dans la colonne `journee` et les buteurs. Inclus aussi les matchs de cette journée joués avant la période. Si une journée est en cours (seule une partie des matchs a été jouée), mets la journée en cours avec ses matchs déjà terminés, et laisse la journée précédente de côté. Un match en retard ou avancé garde le numéro de sa journée d'origine.
+   - **Ligue des champions** : utilise la même logique avec les journées de la phase de ligue, de 1 à 8. Pour la phase finale, mets le tour (« barrages aller », « 8es retour »…) dans la colonne `journee`.
+   - **Numéro de journée** : l'outil sportif ne le fournit pas. Retrouve-le par la recherche (par exemple « 14e journée Ligue 1 » sur le site officiel de la ligue) ou déduis-le du nombre de matchs joués au classement. Vérifie-le toujours, et note la méthode qui a marché dans `MEMORY.md`.
    - le classement complet (pour la Ligue des champions : la phase de ligue ou le tableau en cours) ;
    - le top 10 des buteurs et des passeurs ;
-   - les matchs prévus jusqu'au prochain passage, avec l'enjeu en une ligne (par exemple « choc pour la 1re place ») ;
+   - **Calendrier** : tous les matchs de la **prochaine journée** de chaque compétition, avec son numéro dans la colonne `journee`. Si la journée en cours n'est pas finie, ajoute aussi ses matchs restants, avec son propre numéro. Indique l'enjeu en une ligne (par exemple « choc pour la 1re place ») ;
    - au moins 4 statistiques par compétition : meilleure attaque, meilleure défense, plus longue série en cours, moyenne de buts par match.
 
    Source : l'outil de données sportives s'il est disponible dans la session. Sinon, la recherche web sur des sites de résultats fiables. Vérifie les chiffres en les recoupant.
