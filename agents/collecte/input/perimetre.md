@@ -13,7 +13,7 @@
 Utilise toujours ces codes dans la colonne `competition` du Sheet.
 
 ## Période
-- Matchs : les deux dernières journées de chaque compétition, journée en cours comprise (Scores), et la prochaine journée (Calendrier), et non les matchs de la semaine.
+- Matchs : dans Scores, la journée en cours (ou la dernière jouée) et les 2 journées précédentes de chaque compétition ; dans Calendrier, la prochaine journée. On ne prend pas les matchs de la semaine.
 - Articles et veille : tout ce qui s'est passé depuis le passage précédent.
 
 ## Articles : 3 par passage (6 par semaine)

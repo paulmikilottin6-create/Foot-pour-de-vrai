@@ -9,12 +9,13 @@ Avant tout, lis les règles communes dans `/CLAUDE.md` à la racine du dépôt.
 1. **Mémoire** : lis dans l'ordre `input/sources.md`, `input/perimetre.md`, `input/sheet.md`, `memory/MEMORY.md`, `memory/feedback.md`, les 3 dernières fiches de `memory/journal/` et les 2 derniers fichiers de `output/`. Note les sujets déjà traités, pour ne pas les répéter.
 2. **Période** : lis la cellule `Sources!D2` (ligne `dernier_passage`). La période va de cette date jusqu'à maintenant. Si la cellule est vide, prends les 4 derniers jours.
 3. **Données chiffrées**, pour chacune des 6 compétitions de `perimetre.md`. Le site affiche les matchs **par journée de championnat**, pas par semaine :
-   - **Scores** : les **deux dernières journées** de chaque compétition, en entier, chacune avec son numéro dans la colonne `journee`. Les matchs terminés ont leur score et leurs buteurs (`statut` = `termine`).
-     - Si une journée est en cours (seule une partie des matchs a été jouée), garde cette journée en cours, en entier, et la journée précédente. Les matchs pas encore joués de la journée en cours sont sans score, avec leur heure dans `heure_paris` (`statut` = `a_venir`).
-     - Si aucune journée n'est en cours, garde les deux dernières journées terminées.
-     - Inclus tous les matchs de ces deux journées, même ceux joués avant la période.
-     - Un match en retard ou avancé garde le numéro de sa journée d'origine. S'il appartient à une journée plus ancienne, ne le mets pas.
-   - **Ligue des champions** : utilise la même logique, c'est-à-dire les deux dernières journées de la phase de ligue (de 1 à 8). Pour la phase finale, mets le tour (« barrages aller », « 8es retour »…) dans la colonne `journee`.
+   - **Scores** : **3 journées** par compétition, chacune en entier et avec son numéro dans la colonne `journee` : la journée en cours (ou la dernière jouée) et les **2 journées précédentes**. Les matchs terminés ont leur score et leurs buteurs (`statut` = `termine`).
+     - Si une journée est en cours (seule une partie des matchs a été jouée), c'est elle la journée la plus récente. Ses matchs pas encore joués n'ont pas de score et ont leur heure dans `heure_paris` (`statut` = `a_venir`).
+     - Inclus tous les matchs de ces journées, même ceux joués avant la période.
+     - Un match en retard ou avancé garde le numéro de sa journée d'origine. S'il appartient à une journée plus ancienne que les 3 retenues, ne le mets pas.
+     - Avant d'effacer l'onglet Scores (étape 6), relis-le : les matchs des journées précédentes déjà collectés peuvent être réutilisés tels quels, buteurs compris, sans les rechercher de nouveau. Les buteurs sont obligatoires pour la journée la plus récente ; pour les 2 précédentes, renseigne-les quand ils sont disponibles.
+     - Sur le site, la vue « Toutes » n'affiche que la journée la plus récente ; quand on choisit un championnat, les 3 journées s'affichent.
+   - **Ligue des champions** : utilise la même logique, avec les journées de la phase de ligue (de 1 à 8). Pour la phase finale, mets le tour (« barrages aller », « 8es retour »…) dans la colonne `journee`.
    - **Numéro de journée** : l'outil sportif ne le fournit pas. Retrouve-le par la recherche (par exemple « 14e journée Ligue 1 » sur le site officiel de la ligue) ou déduis-le du nombre de matchs joués au classement. Vérifie-le toujours, et note la méthode qui a marché dans `MEMORY.md`.
    - le classement complet (pour la Ligue des champions : la phase de ligue ou le tableau en cours) ;
    - le top 10 des buteurs et des passeurs ;
