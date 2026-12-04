@@ -6,7 +6,7 @@
 
 | Onglet | Colonnes (A → …) | Mode d'écriture |
 |---|---|---|
-| Scores | competition, journee, date, domicile, score_dom, score_ext, exterieur, buteurs, statut | remplacé |
+| Scores | competition, journee, date, domicile, score_dom, score_ext, exterieur, buteurs, statut, heure_paris | remplacé |
 | Classements | competition, rang, equipe, points, joues, gagnes, nuls, perdus, bp, bc, diff, forme_5 | remplacé |
 | Buteurs | competition, rang, joueur, equipe, buts, passes, matchs | remplacé |
 | Calendrier | competition, date, heure_paris, domicile, exterieur, enjeu, journee | remplacé |
@@ -18,5 +18,5 @@
 - `journee` (Scores et Calendrier) : le numéro seul pour un championnat (par exemple `14`) ; pour la Ligue des champions, le numéro de la journée de phase de ligue (`6`) ou le nom du tour (`8es aller`)
 - `buteurs` : `Nom 12', Nom 67' (sp)` ; un côté domicile et un côté extérieur, séparés par ` / `
 - `forme_5` : 5 lettres, la plus récente à droite, par exemple `VVNDV`
-- `statut` (Scores) : `termine`, `reporte` ou `annule`
+- `statut` (Scores) : `termine`, `a_venir` (match de la journée en cours pas encore joué : scores vides, heure dans `heure_paris`), `reporte` ou `annule`
 - `texte` (Articles) : paragraphes séparés par une ligne vide, intertitres commençant par `## `

@@ -80,6 +80,8 @@ h3.journee{font-size:18px;font-weight:800;margin:22px 0 4px;padding-bottom:6px;b
 .match .win{font-weight:800}
 .match .lose{color:var(--muted);font-weight:500}
 .score{font-family:var(--display);font-size:28px;line-height:1;background:var(--ink);color:var(--paper);padding:6px 12px 4px;border-radius:3px;min-width:76px;text-align:center;letter-spacing:.04em}
+.match.avenir{border-style:dashed}
+.match.avenir .score{background:transparent;color:var(--ink);border:2px solid var(--ink);font-size:22px;padding:5px 10px 3px}
 .buts{grid-column:1/-1;font-size:13px;color:var(--muted);text-align:center;margin-top:-2px}
 
 /* Classements */
@@ -248,7 +250,7 @@ function renderScores(){
   let h = "";
   for(const c of ORDER){
     if(!garde(c)) continue;
-    const ms = DATA.scores.filter(m=>m.competition===c).sort((a,b)=>a.date.localeCompare(b.date));
+    const ms = DATA.scores.filter(m=>m.competition===c).sort((a,b)=>(a.date+(a.heure_paris||"")).localeCompare(b.date+(b.heure_paris||"")));
     if(!ms.length) continue;
     h += `<h2 class="comp-title"><span class="bar" style="background:${col(c)}"></span>${esc(nomComp(c))}</h2>`;
     for(const g of parJournee(ms)){
@@ -257,6 +259,12 @@ function renderScores(){
       for(const m of g.ms){
         if(m.date!==jour){ jour=m.date; h += `<p class="day">${dateLongue(jour)}</p>`; }
         const d=num(m.score_dom), e=num(m.score_ext);
+        const avenir = m.statut==="a_venir" || d===null || e===null;
+        if(avenir){
+          const etat = m.statut==="reporte" ? "Reporté" : m.statut==="annule" ? "Annulé" : (m.heure_paris||"À venir");
+          h += `<div class="match avenir"><span class="h">${esc(m.domicile)}</span><span class="score">${esc(etat)}</span><span class="a">${esc(m.exterieur)}</span></div>`;
+          continue;
+        }
         const cd = d>e?"win":d<e?"lose":"", ce = e>d?"win":e<d?"lose":"";
         h += `<div class="match"><span class="h ${cd}">${esc(m.domicile)}</span><span class="score">${esc(m.score_dom)} - ${esc(m.score_ext)}</span><span class="a ${ce}">${esc(m.exterieur)}</span>${m.buteurs?`<span class="buts">${esc(m.buteurs)}</span>`:""}</div>`;
       }
