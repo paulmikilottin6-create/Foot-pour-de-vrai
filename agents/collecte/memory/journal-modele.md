@@ -20,6 +20,15 @@ Synthèses : « titre 1 », « titre 2 »
 - OK : …
 - En échec : … (raison)
 
+## Contrôle qualité
+- Avant rattrapage : … bloquant(s), … important(s), … mineur(s)
+- Après rattrapage (… tour(s)) : … bloquant(s), … important(s), … mineur(s)
+- Retours du Site traités : …
+
+## Trous restants
+| Onglet | Compétition | Trou | Sources essayées |
+|---|---|---|---|
+
 ## Auto-évaluation
 - Ce qui est réussi :
 - Ce qui manque ou pourrait être amélioré :
