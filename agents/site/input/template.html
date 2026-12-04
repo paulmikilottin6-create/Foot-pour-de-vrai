@@ -237,14 +237,15 @@ function labelJournee(j){
   if(/^\d+$/.test(t)) return t==="1" ? "1re journée" : `${t}e journée`;
   return t.charAt(0).toUpperCase()+t.slice(1);
 }
-function parJournee(ms){
+function parJournee(ms, recentDabord){
   const groupes = [];
   for(const m of ms){
     const k = String(m.journee??"").trim();
     let g = groupes.find(x=>x.k===k); if(!g){ g={k, ms:[]}; groupes.push(g); }
     g.ms.push(m);
   }
-  return groupes.sort((a,b)=>{ const na=Number(a.k), nb=Number(b.k); return (isNaN(na)||isNaN(nb)) ? a.ms[0].date.localeCompare(b.ms[0].date) : na-nb; });
+  groupes.sort((a,b)=>{ const na=Number(a.k), nb=Number(b.k); return (isNaN(na)||isNaN(nb)) ? a.ms[0].date.localeCompare(b.ms[0].date) : na-nb; });
+  return recentDabord ? groupes.reverse() : groupes;
 }
 function renderScores(){
   let h = "";
@@ -253,7 +254,7 @@ function renderScores(){
     const ms = DATA.scores.filter(m=>m.competition===c).sort((a,b)=>(a.date+(a.heure_paris||"")).localeCompare(b.date+(b.heure_paris||"")));
     if(!ms.length) continue;
     h += `<h2 class="comp-title"><span class="bar" style="background:${col(c)}"></span>${esc(nomComp(c))}</h2>`;
-    for(const g of parJournee(ms)){
+    for(const g of parJournee(ms, true)){
       if(g.k) h += `<h3 class="journee">${esc(labelJournee(g.k))}</h3>`;
       let jour = "";
       for(const m of g.ms){
