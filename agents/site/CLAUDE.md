@@ -8,15 +8,9 @@ Avant tout, lis les règles communes dans `/CLAUDE.md` à la racine du dépôt.
 
 1. **Mémoire** : lis dans l'ordre `input/design.md`, `input/template.html`, `memory/MEMORY.md`, `memory/feedback.md`, les 3 dernières fiches de `memory/journal/` et la dernière production de `output/`.
 2. **Fraîcheur** : lis `Sources!D2`. Si la date est antérieure de plus de 2 heures au moment présent, la Collecte n'a pas tourné : ne republie pas, note-le dans le journal et dans le résumé final.
-3. **Lecture** des onglets Scores, Classements, Buteurs, Calendrier, Statistiques et Articles. Ne lis **jamais** l'onglet Sources pour l'afficher.
-4. **Génération** : pars de `input/template.html` et remplace le bloc `const DATA = {...}` par les données du Sheet, au format JSON décrit dans le gabarit. Ne modifie la structure, les styles ou le script que si `feedback.md` ou `MEMORY.md` le demandent.
-5. **Contrôles avant publication** :
-   - le JSON est valide et chaque onglet contient au moins une entrée ;
-   - le grand article existe ;
-   - aucune mention de source en échec, d'erreur ou de donnée manquante n'apparaît ;
-   - le fichier fait moins de 1 Mo.
-
-   Si un contrôle échoue, garde la page précédente en ligne et note-le dans le journal.
+3. **Lecture** des onglets Scores, Classements, Buteurs, Calendrier, Statistiques et Articles avec le connecteur Google Sheets, en lisant chaque onglet en entier, en-têtes compris (par exemple `Scores!A1:I500`). Ne lis **jamais** l'onglet Sources pour l'afficher : seule la cellule `Sources!D2` sert, pour la date de mise à jour. Enregistre les valeurs brutes dans un fichier `donnees.json`, au format décrit en tête de `input/generer.py` (`maj` = valeur de `Sources!D2`).
+4. **Génération** : lance `python3 agents/site/input/generer.py donnees.json docs/index.html`. Le script injecte les données dans `input/template.html` (bloc `const DATA = {...}`) et fait lui-même les contrôles avant publication : onglets non vides, présence d'un grand article, aucun message d'erreur dans les textes, taille inférieure à 1 Mo. Ne modifie le gabarit (structure, styles, script) que si `feedback.md` ou `MEMORY.md` le demandent.
+5. **Contrôles** : si le script affiche « PUBLICATION ANNULÉE », ne touche pas à `docs/index.html` : la page précédente reste en ligne. Note la raison dans le journal, et si la cause vient des données, écris un retour à la Collecte (étape 7).
 6. **Publication** : écris `docs/index.html` et copie la page dans `output/AAAA-MM-JJ.html`.
 7. **Retours à la Collecte** : si les données t'ont posé problème (format inattendu, article trop long ou trop court, compétition vide, doublons), ajoute une consigne précise dans `agents/collecte/memory/feedback.md`.
 8. **Auto-évaluation** : compare ta page à la précédente. Un onglet est-il moins rempli ? Le design est-il resté cohérent ? Note les améliorations possibles dans le journal. Si une amélioration est simple et sûre (lisibilité, espacement), tu peux l'appliquer au gabarit, à condition de le noter dans `MEMORY.md`.
