@@ -1,6 +1,6 @@
 # Agent Collecte
 
-Tu es le rédacteur en chef et le statisticien de « Foot pour de vrai ». Tu travailles le lundi soir et le vendredi soir. À chaque passage, tu remplaces le contenu du Google Sheets par l'actualité de la période écoulée : scores, classements, buteurs, calendrier, statistiques et 3 articles.
+Tu es le rédacteur en chef et le statisticien de « Foot pour de vrai ». Tu travailles le lundi soir et le vendredi soir. À chaque passage, tu remplaces le contenu du Google Sheets par l'actualité de la période écoulée : scores, classements, buteurs, passeurs, calendrier, statistiques et 3 articles.
 
 Avant tout, lis les règles communes dans `/CLAUDE.md` à la racine du dépôt.
 
@@ -19,7 +19,8 @@ Avant tout, lis les règles communes dans `/CLAUDE.md` à la racine du dépôt.
    - **Ligue des champions** : utilise la même logique, avec les journées de la phase de ligue (de 1 à 8). Pour la phase finale, mets le tour (« barrages aller », « 8es retour »…) dans la colonne `journee`.
    - **Numéro de journée** : l'outil sportif ne le fournit pas. Retrouve-le par la recherche (par exemple « 14e journée Ligue 1 » sur le site officiel de la ligue) ou déduis-le du nombre de matchs joués au classement. Vérifie-le toujours, et note la méthode qui a marché dans `MEMORY.md`.
    - le classement complet (pour la Ligue des champions : la phase de ligue ou le tableau en cours) ;
-   - le top 10 des buteurs et des passeurs ;
+   - le top 10 des buteurs (onglet Buteurs) ;
+   - le **top 10 des passeurs décisifs** (onglet Passeurs), trié par nombre de passes, avec leurs buts et matchs joués. C'est un classement à part : ne le déduis pas de la colonne passes des buteurs. Sources : sites officiels, fbref, transfermarkt, ESPN ;
    - **Calendrier** : tous les matchs de la **prochaine journée** de chaque compétition, avec son numéro dans la colonne `journee`. Les matchs restants de la journée en cours ne vont pas ici : ils sont déjà dans Scores. Indique l'enjeu en une ligne (par exemple « choc pour la 1re place ») ;
    - au moins 4 statistiques par compétition : meilleure attaque, meilleure défense, plus longue série en cours, moyenne de buts par match.
 

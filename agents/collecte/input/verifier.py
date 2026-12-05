@@ -147,6 +147,25 @@ def verifier_buteurs(rows):
             trou("mineur", "Buteurs", c, "colonne matchs incomplète", f"{len(bs) - len(avec_matchs)} joueurs sans matchs sur {len(bs)}")
 
 
+def verifier_passeurs(rows):
+    par_comp = defaultdict(list)
+    for r in rows:
+        par_comp[r["competition"]].append(r)
+    for c in COMPS:
+        ps = par_comp.get(c, [])
+        if len(ps) < 10:
+            trou("important", "Passeurs", c, "moins de 10 passeurs", f"{len(ps)} lignes")
+        for p in ps:
+            if not p.get("equipe") or not ENTIER.match(p.get("passes", "")):
+                trou("important", "Passeurs", c, "club ou nombre de passes manquant", p.get("joueur", "?"))
+        valeurs = [int(p["passes"]) for p in sorted(ps, key=lambda p: int(p["rang"]) if ENTIER.match(p.get("rang", "")) else 99) if ENTIER.match(p.get("passes", ""))]
+        if valeurs != sorted(valeurs, reverse=True):
+            trou("bloquant", "Passeurs", c, "classement pas trié par passes décroissantes")
+        avec_matchs = [p for p in ps if p.get("matchs")]
+        if ps and 0 < len(avec_matchs) < len(ps):
+            trou("mineur", "Passeurs", c, "colonne matchs incomplète", f"{len(ps) - len(avec_matchs)} joueurs sans matchs sur {len(ps)}")
+
+
 def verifier_calendrier(rows):
     par_comp = defaultdict(list)
     for r in rows:
@@ -216,6 +235,7 @@ def main(src, dst="trous.json"):
     verifier_scores(lignes(brut.get("Scores")))
     verifier_classements(lignes(brut.get("Classements")))
     verifier_buteurs(lignes(brut.get("Buteurs")))
+    verifier_passeurs(lignes(brut.get("Passeurs")))
     verifier_calendrier(lignes(brut.get("Calendrier")))
     verifier_stats(lignes(brut.get("Statistiques")))
     verifier_articles(lignes(brut.get("Articles")))
