@@ -37,6 +37,7 @@ nav.tabs{--fade:0}
 nav.tabs::after{content:"";position:absolute;right:0;top:0;bottom:1px;width:48px;pointer-events:none;background:linear-gradient(to right,rgba(14,14,16,0),var(--ink));opacity:var(--fade);transition:opacity .2s}
 .tab{appearance:none;border:0;background:none;color:#BDB9AF;font:600 15px/1 var(--text);padding:16px 14px 14px;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
 .tab:hover{color:var(--paper)}
+.tab[hidden]{display:none}
 .tab[aria-selected="true"]{color:var(--paper);border-bottom-color:var(--red)}
 
 /* Filtre */
@@ -157,6 +158,7 @@ footer p{margin:0}
     <button class="tab" role="tab" data-tab="classements" aria-selected="false">Classements</button>
     <button class="tab" role="tab" data-tab="calendrier" aria-selected="false">Calendrier</button>
     <button class="tab" role="tab" data-tab="stats" aria-selected="false">Statistiques</button>
+    <button class="tab" role="tab" data-tab="passeurs" aria-selected="false">Meilleurs passeurs</button>
   </div>
 </nav>
 <main class="wrap">
@@ -166,12 +168,13 @@ footer p{margin:0}
   <section class="panel" id="p-classements" hidden></section>
   <section class="panel" id="p-calendrier" hidden></section>
   <section class="panel" id="p-stats" hidden></section>
+  <section class="panel" id="p-passeurs" hidden></section>
 </main>
 <footer><div class="wrap"><p>Foot pour de vrai suit la Ligue 1, la Premier League, la Liga, la Serie A, la Bundesliga et la Ligue des champions. Mis à jour le mardi et le samedi. Chaque article renvoie vers ses sources.</p></div></footer>
 
 <script>
 /* ===== DONNÉES : bloc remplacé à chaque passage par l'agent Site (generer.py) ===== */
-const DATA = {"maj":"","scores":[],"classements":[],"buteurs":[],"calendrier":[],"statistiques":[],"articles":[]};
+const DATA = {"maj":"","scores":[],"classements":[],"buteurs":[],"passeurs":[],"calendrier":[],"statistiques":[],"articles":[]};
 /* ===== FIN DES DONNÉES ===== */
 
 const COMPS = {
@@ -350,7 +353,20 @@ function renderStats(){
   return h || vide("Pas de statistique pour cette compétition.");
 }
 
-const RENDER = {une:renderUne, scores:renderScores, classements:renderClassements, calendrier:renderCalendrier, stats:renderStats};
+function renderPasseurs(){
+  let h = "";
+  for(const c of ORDER){
+    if(!garde(c)) continue;
+    const ps = (DATA.passeurs||[]).filter(p=>p.competition===c).sort((a,b)=>num(a.rang)-num(b.rang)||num(b.passes)-num(a.passes));
+    if(!ps.length) continue;
+    const buts = present(ps,"buts"), matchs = present(ps,"matchs");
+    h += `<h2 class="comp-title"><span class="bar" style="background:${col(c)}"></span>${esc(nomComp(c))}</h2>`;
+    h += `<div class="table-wrap"><table><thead><tr><th>#</th><th class="l">Meilleurs passeurs</th><th class="l">Club</th><th>Passes</th>${buts?"<th>Buts</th>":""}${matchs?"<th>Matchs</th>":""}</tr></thead><tbody>${ps.map(p=>`<tr><td class="rk">${esc(p.rang)}</td><td class="team">${esc(p.joueur)}</td><td class="l">${esc(p.equipe)}</td><td class="pts">${esc(p.passes)}</td>${buts?`<td>${esc(p.buts)}</td>`:""}${matchs?`<td>${esc(p.matchs)}</td>`:""}</tr>`).join("")}</tbody></table></div>`;
+  }
+  return h || vide("Pas de classement des passeurs pour cette compétition.");
+}
+
+const RENDER = {une:renderUne, scores:renderScores, classements:renderClassements, calendrier:renderCalendrier, stats:renderStats, passeurs:renderPasseurs};
 let onglet = "une";
 function draw(){ document.getElementById("p-"+onglet).innerHTML = RENDER[onglet](); }
 function setFiltre(c){
@@ -370,7 +386,7 @@ function setOnglet(t){
     const [d,t] = DATA.maj.split(/[ T]/);
     document.getElementById("maj").textContent = `Mis à jour le ${dateLongue(d).toLowerCase()}${t?` à ${t.slice(0,5).replace(":"," h ")}`:""}`;
   }
-  const comps = ORDER.filter(c => [DATA.scores,DATA.classements,DATA.calendrier,DATA.statistiques,DATA.articles].some(l=>l.some(r=>r.competition===c)));
+  const comps = ORDER.filter(c => [DATA.scores,DATA.classements,DATA.calendrier,DATA.statistiques,DATA.articles,DATA.passeurs||[]].some(l=>l.some(r=>r.competition===c)));
   document.getElementById("filters").innerHTML =
     `<button class="chip" data-c="ALL" aria-pressed="true">Toutes</button>` +
     comps.map(c=>`<button class="chip" data-c="${c}" aria-pressed="false"><span class="dot" style="background:${col(c)}"></span>${esc(nomComp(c))}</button>`).join("");
@@ -380,6 +396,8 @@ function setOnglet(t){
   const barre = document.querySelector("nav.tabs .wrap"), nav = document.querySelector("nav.tabs");
   const majFondu = () => nav.style.setProperty("--fade", barre.scrollLeft + barre.clientWidth < barre.scrollWidth - 4 ? 1 : 0);
   barre.addEventListener("scroll", majFondu, {passive:true}); window.addEventListener("resize", majFondu); majFondu();
+  // Onglet masqué tant que la Collecte n'a fourni aucun passeur (le site n'affiche jamais de trou)
+  if(!(DATA.passeurs||[]).length){ const b=document.querySelector('.tab[data-tab="passeurs"]'); if(b) b.hidden = true; delete RENDER.passeurs; }
   const h = location.hash.slice(1);
   setOnglet(RENDER[h] ? h : "une");
 })();
