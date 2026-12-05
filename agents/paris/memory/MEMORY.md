@@ -3,11 +3,14 @@
 Fichier tenu par l'agent lui-même. À réécrire à chaque passage, sous 150 lignes.
 
 ## Bilan cumulé
-| Catégorie | Paris joués | Gagnés | Taux réel | Proba moyenne annoncée | Rendement pour 1 € |
+| Groupe | Paris joués | Gagnés | Taux réel | Proba moyenne annoncée | Rendement pour 1 € |
 |---|---|---|---|---|---|
 | Safe | 0 | 0 | – | – | – |
 | Fun | 0 | 0 | – | – | – |
 | Hyperfun | 0 | 0 | – | – | – |
+
+## Leçons des résultats
+(à remplir au fil des passages : erreurs qui se répètent, correction appliquée, date)
 
 ## Où trouver les cotes
 (à remplir au fil des passages : pages qui marchent, pages qui échouent, par compétition et par type de pari)

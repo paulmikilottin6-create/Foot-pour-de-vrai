@@ -10,7 +10,12 @@ Deux commandes :
 
   python3 agents/paris/input/calcul.py bilan donnees.json paris_precedents.json bilan.json
       Propose le résultat (gagne / perdu / ?) des paris du passage précédent,
-      à partir des scores et des buteurs de l'onglet Scores.
+      à partir des scores et des buteurs de l'onglet Scores, et le résultat réel (score, buteurs).
+
+  python3 agents/paris/input/calcul.py calibration donnees.json
+      Tableau d'apprentissage à partir de Historique_paris : taux de réussite réel contre
+      probabilité annoncée, rendement et score de Brier, par catégorie, sport, type de pari,
+      compétition et bookmaker.
 
 donnees.json : les onglets du Sheet, au format de agents/site/input/generer.py
 (au minimum Classements, Buteurs, Passeurs et Scores, en-têtes compris).
@@ -52,7 +57,7 @@ POIDS_MODELE = 0.5   # probabilité agent = 50 % modèle + 50 % marché (sans ma
 # Cadence de référence vers laquelle on ramène les joueurs (les tops 10 surperforment souvent sur un petit échantillon)
 CADENCE_REF = {"buts": 0.30, "passes": 0.20}
 MARGE_DEFAUT = {"resultat": 0.06, "buteur": 0.12, "passeur": 0.15, "combine": 0.12, "mma": 0.05}
-MMA_MAX = 3          # au plus 3 paris MMA par passage, selon les combats disponibles
+MMA_OBJECTIF = 5     # objectif : 5 paris MMA par passage quand il y a des combats (pas un maximum)
 CATEGORIES = {
     #            cote min, cote max, proba agent min, mise max (% du budget), risque
     "safe":     (1.20, 2.10, 55.0, 3.0, "faible"),
@@ -60,11 +65,10 @@ CATEGORIES = {
     "hyperfun": (5.50, 60.0, 2.0, 0.5, "élevé"),
 }
 QUOTA = {"safe": 6, "fun": 3, "hyperfun": 1}   # MINIMUMS du passage du vendredi (pas de maximum)
-MAX_PAR_MATCH = 3    # au plus 3 paris sur un même match ou combat, pour varier
 # Colonnes des onglets Paris et Historique_paris (ligne 1 du Sheet), dans cet ordre
 COLONNES = ["id", "passage", "categorie", "sport", "competition", "evenement", "match", "date", "heure_paris",
             "type", "pari", "cote", "bookmaker", "proba_book", "proba_agent", "value", "risque", "mise_pct",
-            "analyse", "sources", "statut"]
+            "analyse", "sources", "statut", "resultat_reel"]
 LIVRES_PREFERES = ("winamax", "betclic")
 LIVRES_FR = ("winamax", "betclic", "unibet", "parions sport", "pmu", "zebet", "netbet", "bwin",
              "vbet", "olybet", "genybet", "feeling bet", "betsson", "partouche", "barrière", "ps3838")
@@ -333,25 +337,28 @@ def evaluer(src, cand, dst):
             "pari": libelle(c), "cote": f"{cote:.2f}", "bookmaker": c.get("bookmaker"),
             "proba_book": f"{pb:.0f}", "proba_agent": f"{pa:.0f}", "value": f"{value * 100:.0f}",
             "risque": risque, "mise_pct": f"{mise:g}", "analyse": c.get("analyse", ""), "sources": c.get("sources", ""),
-            "statut": "en_attente",
+            "statut": "en_attente", "resultat_reel": "",
             "_detail": {"modele": None if pm is None else round(pm, 1), "manuelle": manuelle, "ajustement": aj,
                         "marge": note_marge, "kelly_entier": round(kelly * 100, 2)},
         })
 
-    # Sélection finale : on garde TOUS les paris valables (pas de maximum), sans doublon,
-    # au plus MAX_PAR_MATCH par match et MMA_MAX combats de MMA.
+    # Sélection finale : on garde TOUS les paris valables, sans maximum, en retirant seulement les doublons.
     # Passage du vendredi (ou du week-end) : minimums 6 safe, 3 fun, 1 hyperfun.
     # Passage du lundi : pas de minimum, on publie ce qui est valable.
     vendredi = maintenant.weekday() in (4, 5, 6)
     retenus.sort(key=lambda r: (list(QUOTA).index(r["categorie"]), -float(r["value"])))
-    final, vus, par_match = [], set(), {}
+    final, vus = [], set()
     for r in retenus:
         cle = (r["match"], r["pari"])
-        if cle in vus or par_match.get(r["match"], 0) >= MAX_PAR_MATCH:
+        if cle in vus:
             continue
-        if r["sport"] == "mma" and sum(1 for x in final if x["sport"] == "mma") >= MMA_MAX:
-            continue
-        final.append(r); vus.add(cle); par_match[r["match"]] = par_match.get(r["match"], 0) + 1
+        final.append(r); vus.add(cle)
+    nb_mma = sum(1 for r in final if r["sport"] == "mma")
+    if any(c.get("type") == "mma" for c in candidats) and nb_mma < MMA_OBJECTIF:
+        alertes.append(f"MANQUE : {nb_mma} pari(s) MMA sur l'objectif de {MMA_OBJECTIF} — cherche d'autres combats ou des paris fun/hyperfun (méthode de victoire, outsider, combat à la décision ou non)")
+    nb_ldc = sum(1 for r in final if r["competition"] == "LDC")
+    if any(c.get("competition") == "LDC" for c in candidats) and nb_ldc < 15:
+        alertes.append(f"INFO : {nb_ldc} pari(s) sur la journée de Ligue des champions (objectif : au moins 15 quand une journée a lieu dans la fenêtre)")
     if vendredi:
         for cat, q in QUOTA.items():
             pris = sum(1 for r in final if r["categorie"] == cat)
@@ -359,8 +366,6 @@ def evaluer(src, cand, dst):
                 alertes.append(f"MANQUE : {pris} pari(s) {cat} valable(s) sur {q} au minimum (passage du vendredi)")
     else:
         alertes.append(f"INFO : passage du lundi, pas de minimum ({len(final)} pari(s) valable(s))")
-    if candidats and any(c.get("type") == "mma" for c in candidats) and not any(r["sport"] == "mma" for r in final):
-        alertes.append("INFO : des combats de MMA étaient candidats, mais aucun n'a passé les contrôles")
     types = {r["type"] for r in final}
     for t in ("resultat", "buteur", "passeur"):
         if final and not (t in types or (t == "resultat" and "combine" in types)):
@@ -423,12 +428,37 @@ def bilan(src, prec, dst):
                     note = "buteurs non renseignés : vérifier"
             else:
                 note = f"score {i}-{j} : à vérifier à la main (passeur ou combiné)"
-        out.append({**p, "statut_propose": statut, "note": note})
+        out.append({**p, "statut_propose": statut, "note": note, "resultat_reel": note if statut != "?" else ""})
     Path(dst).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     for p in out:
         print(f"- {p.get('id')} {p.get('match')} | {p.get('pari')} → {p['statut_propose']} ({p['note']})")
 
 
+def calibration(src):
+    """Bilan d'apprentissage à partir de l'onglet Historique_paris (donnees.json)."""
+    donnees = json.loads(Path(src).read_text(encoding="utf-8"))
+    h = [p for p in lignes(donnees.get("Historique_paris")) if p.get("statut") in ("gagne", "perdu")]
+    if not h:
+        print("Aucun pari terminé dans Historique_paris : pas encore de bilan.")
+        return
+    def ligne(nom, ps):
+        n = len(ps); g = sum(p["statut"] == "gagne" for p in ps)
+        annonce = sum(nombre(p.get("proba_agent"), 0) for p in ps) / n
+        mises = sum(nombre(p.get("mise_pct"), 0) for p in ps) or 1
+        gain = sum(nombre(p.get("mise_pct"), 0) * ((nombre(p.get("cote"), 1) - 1) if p["statut"] == "gagne" else -1) for p in ps)
+        brier = sum((nombre(p.get("proba_agent"), 0) / 100 - (p["statut"] == "gagne")) ** 2 for p in ps) / n
+        ecart = 100 * g / n - annonce
+        avis = "trop optimiste" if ecart < -8 and n >= 8 else "trop prudent" if ecart > 8 and n >= 8 else "correct" if n >= 8 else "échantillon trop petit"
+        print(f"| {nom} | {n} | {g} | {100*g/n:.0f} % | {annonce:.0f} % | {gain/mises*100:+.0f} % | {brier:.3f} | {avis} |")
+    print("| Groupe | Paris | Gagnés | Taux réel | Proba annoncée | Rendement | Brier | Diagnostic |")
+    print("|---|---|---|---|---|---|---|---|")
+    ligne("Tous", h)
+    for cle in ("categorie", "sport", "type", "competition", "bookmaker"):
+        for v in sorted({p.get(cle, "") for p in h}):
+            ligne(f"{cle} = {v}", [p for p in h if p.get(cle, "") == v])
+    print("Brier : 0 = parfait, 0,25 = pas mieux qu'une pièce à pile ou face. Diagnostic à partir de 8 paris.")
+
+
 if __name__ == "__main__":
     cmd, *args = sys.argv[1:]
-    {"evaluer": evaluer, "bilan": bilan}[cmd](*args)
+    {"evaluer": evaluer, "bilan": bilan, "calibration": calibration}[cmd](*args)

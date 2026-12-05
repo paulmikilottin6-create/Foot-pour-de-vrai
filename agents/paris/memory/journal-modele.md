@@ -6,6 +6,12 @@
 
 Résumé : … gagnés sur … ; rendement du passage pour 1 € misé : …
 
+## Résultats réels et leçons
+| Pari | Proba annoncée | Résultat réel | Erreur prévisible ? | Leçon |
+|---|---|---|---|---|
+
+Calibration (sortie de `calcul.py calibration`) :
+
 ## Sélection
 | Catégorie | Retenus | Candidats évalués |
 |---|---|---|
