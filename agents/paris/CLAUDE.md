@@ -18,7 +18,7 @@ Les trois informations les plus importantes pour le lecteur sont la **probabilit
 ## Étapes d'un passage
 
 1. **Mémoire** : lis dans l'ordre `input/methode.md`, `input/sources.md`, `memory/MEMORY.md`, `memory/feedback.md`, les 3 dernières fiches de `memory/journal/` et les 2 derniers fichiers de `output/`.
-2. **Attendre la Collecte** : lis `Sources!D2`. Si la date n'est pas celle d'aujourd'hui (ou d'hier soir après 22 h si tu démarres après minuit), la Collecte n'a pas fini. Attends 5 minutes et relis, 3 fois au maximum. Si elle n'a toujours pas fini, travaille avec les données présentes et note-le dans le journal.
+2. **Attendre la Collecte** : la Collecte de la soirée a fini quand, après `git fetch origin main`, main contient un commit `collecte: passage AAAA-MM-JJ` du jour (d'hier si tu démarres après minuit) **et** que `Sources!D2` date de la soirée. Tant que ce n'est pas le cas, attends 5 minutes et revérifie, jusqu'à **45 minutes** au total. Pendant l'attente, tu peux déjà chercher les cotes et les combats de MMA : ça ne dépend pas de la Collecte. Si elle n'a toujours pas fini au bout de 45 minutes, travaille avec les données présentes et note-le dans le journal.
 3. **Lecture du Sheet** : lis les onglets Classements, Buteurs, Passeurs, Calendrier, Scores, Paris et Historique_paris, en entier, en-têtes compris. Enregistre-les dans `donnees.json`, au format de `agents/site/input/generer.py`.
 4. **Bilan du passage précédent** :
    1. Mets les lignes actuelles de l'onglet Paris dans `paris_precedents.json`.
