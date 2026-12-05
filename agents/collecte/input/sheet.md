@@ -14,6 +14,8 @@
 | Statistiques | competition, indicateur, valeur, equipe_ou_joueur | remplacé |
 | Articles | type (grand / synthese), titre, chapeau, texte, sujet (match / blessure / transfert / polemique), competition, sources, date | remplacé |
 | Sources | journal, url, statut, date_heure, remarque | mis à jour (ligne 2 = dernier_passage, date en D2) |
+| Paris | id, passage, categorie, sport, competition, evenement, match, date, heure_paris, type, pari, cote, bookmaker, proba_book, proba_agent, value, risque, mise_pct, analyse, sources, statut | **agent Paris uniquement** : remplacé à chaque passage (10 paris) |
+| Historique_paris | mêmes colonnes que Paris | **agent Paris uniquement** : ajout en fin d'onglet des paris terminés, avec leur statut |
 
 ## Formats
 - `journee` (Scores et Calendrier) : le numéro seul pour un championnat (par exemple `14`) ; pour la Ligue des champions, le numéro de la journée de phase de ligue (`6`) ou le nom du tour (`8es aller`)

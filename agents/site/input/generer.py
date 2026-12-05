@@ -10,6 +10,7 @@ en-têtes compris (ligne 1) :
   "maj": "2026-12-04 19:30",
   "Scores": [["competition", "journee", ...], ["L1", "", ...], ...],
   "Classements": [...], "Buteurs": [...], "Passeurs": [...], "Calendrier": [...],
+  "Paris": [...], "Historique_paris": [...],
   "Statistiques": [...], "Articles": [...]
 }
 L'onglet Sources n'est jamais lu ni affiché.
@@ -18,7 +19,7 @@ import json, re, sys
 from pathlib import Path
 
 ONGLETS = {"Scores": "scores", "Classements": "classements", "Buteurs": "buteurs", "Passeurs": "passeurs",
-           "Calendrier": "calendrier", "Statistiques": "statistiques", "Articles": "articles"}
+           "Paris": "paris", "Historique_paris": "historique", "Calendrier": "calendrier", "Statistiques": "statistiques", "Articles": "articles"}
 TEMPLATE = Path(__file__).with_name("template.html")
 MOTS_INTERDITS = re.compile(r"source inaccessible|paywall|données indisponibles|donnée manquante", re.I)
 
@@ -45,13 +46,16 @@ def main(src, dst):
     # Contrôles avant publication
     problemes = []
     for cle in ONGLETS.values():
-        if cle not in ("buteurs", "passeurs") and not data[cle]:
+        if cle not in ("buteurs", "passeurs", "paris", "historique") and not data[cle]:
             problemes.append(f"onglet vide : {cle}")
     if not any(a.get("type") == "grand" for a in data["articles"]):
         problemes.append("aucun grand article")
     for a in data["articles"]:
         if MOTS_INTERDITS.search(" ".join(str(a.get(k, "")) for k in ("titre", "chapeau", "texte"))):
             problemes.append(f"mot interdit dans l'article : {a.get('titre')}")
+    for p in data["paris"]:
+        if MOTS_INTERDITS.search(str(p.get("analyse", ""))):
+            problemes.append(f"mot interdit dans l'analyse du pari : {p.get('pari')}")
 
     html = TEMPLATE.read_text(encoding="utf-8")
     bloc = "const DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ";"

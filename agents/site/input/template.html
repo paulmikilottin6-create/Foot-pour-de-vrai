@@ -12,7 +12,8 @@
 :root{
   --ink:#0E0E10; --paper:#F6F4EF; --red:#FF3B2F; --green:#1DB954;
   --line:#DCD8CE; --muted:#6B6860; --card:#FFFFFF;
-  --L1:#1F3A93; --PL:#5B2A86; --LIGA:#E8590C; --SA:#0B7A75; --BL:#C1121F; --LDC:#0A2463;
+  --L1:#1F3A93; --PL:#5B2A86; --LIGA:#E8590C; --SA:#0B7A75; --BL:#C1121F; --LDC:#0A2463; --MMA:#7A1F3D;
+  --safe:#1D8F4E; --fun:#E07A00; --hyperfun:#C2185B;
   --display:'Anton', 'Impact', sans-serif; --text:'Inter', system-ui, sans-serif;
 }
 *{box-sizing:border-box}
@@ -124,6 +125,38 @@ tr.z-rel td.rk{border-left-color:var(--red)}
 .stat .v{font-family:var(--display);font-size:38px;line-height:1;margin:0 0 6px}
 .stat .w{font-weight:600;margin:0;font-size:15px}
 
+/* Buteurs et passeurs */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.duo h3{font-size:15px;font-weight:800;margin:0 0 8px}
+.duo table{min-width:0}
+
+/* Paris de la semaine */
+.intro{max-width:70ch;color:var(--muted);margin:18px 0 0;font-size:15px}
+.bilan{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+.bilan div{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px 14px;font-size:14px}
+.bilan b{font-family:var(--display);font-weight:400;font-size:22px;display:block;line-height:1.1}
+.cat-title{display:flex;align-items:baseline;gap:12px;font-family:var(--display);font-weight:400;font-size:30px;text-transform:uppercase;margin:30px 0 4px;line-height:1}
+.cat-title small{font-family:var(--text);font-size:14px;font-weight:600;text-transform:none;color:var(--muted)}
+.cat-title::before{content:"";width:12px;height:28px;border-radius:2px;background:var(--k);align-self:center}
+.bets{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-top:10px}
+.bet{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--k);border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.bet .quand{font-size:13px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bet .affiche{font-weight:700;margin:0}
+.bet .pari{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:24px;line-height:1.05;margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:4px}
+.chiffres div{padding:8px 10px;border-left:1px solid var(--line)}
+.chiffres div:first-child{border-left:0}
+.chiffres span{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.chiffres b{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1}
+.chiffres small{display:block;font-size:12px;color:var(--muted)}
+.chiffres .risque{display:inline-block;font:700 13px/1 var(--text);padding:6px 10px;border-radius:999px;margin-top:6px;color:#fff;text-transform:capitalize}
+.chiffres .risque.faible{background:var(--safe)} .chiffres .risque.moyen{background:var(--fun)} .chiffres .risque.eleve{background:var(--hyperfun)}
+.bet .plus-info{font-size:13px;color:var(--muted);margin:0}
+.bet .analyse{font-size:15px;margin:0}
+.bet .sources{margin-top:0}
+.prevention{margin-top:28px;border:2px solid var(--ink);border-radius:4px;padding:14px 16px;font-size:14px;background:var(--card)}
+.prevention strong{display:block;margin-bottom:4px}
+
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:4px;padding:28px;text-align:center;color:var(--muted);margin-top:18px}
 .empty button{margin-top:10px}
 footer{background:var(--ink);color:#BDB9AF;font-size:13px;padding:26px 0}
@@ -131,6 +164,7 @@ footer p{margin:0}
 
 @media (max-width:860px){
   .hero-body{grid-template-columns:1fr;gap:28px}
+  .duo{grid-template-columns:1fr}
 }
 @media (max-width:560px){
   .match{grid-template-columns:1fr auto 1fr;gap:8px;padding:10px}
@@ -158,7 +192,8 @@ footer p{margin:0}
     <button class="tab" role="tab" data-tab="classements" aria-selected="false">Classements</button>
     <button class="tab" role="tab" data-tab="calendrier" aria-selected="false">Calendrier</button>
     <button class="tab" role="tab" data-tab="stats" aria-selected="false">Statistiques</button>
-    <button class="tab" role="tab" data-tab="passeurs" aria-selected="false">Meilleurs passeurs</button>
+    <button class="tab" role="tab" data-tab="joueurs" aria-selected="false">Buteurs et passeurs</button>
+    <button class="tab" role="tab" data-tab="paris" aria-selected="false">Paris de la semaine</button>
   </div>
 </nav>
 <main class="wrap">
@@ -168,13 +203,14 @@ footer p{margin:0}
   <section class="panel" id="p-classements" hidden></section>
   <section class="panel" id="p-calendrier" hidden></section>
   <section class="panel" id="p-stats" hidden></section>
-  <section class="panel" id="p-passeurs" hidden></section>
+  <section class="panel" id="p-joueurs" hidden></section>
+  <section class="panel" id="p-paris" hidden></section>
 </main>
 <footer><div class="wrap"><p>Foot pour de vrai suit la Ligue 1, la Premier League, la Liga, la Serie A, la Bundesliga et la Ligue des champions. Mis à jour le mardi et le samedi. Chaque article renvoie vers ses sources.</p></div></footer>
 
 <script>
 /* ===== DONNÉES : bloc remplacé à chaque passage par l'agent Site (generer.py) ===== */
-const DATA = {"maj":"","scores":[],"classements":[],"buteurs":[],"passeurs":[],"calendrier":[],"statistiques":[],"articles":[]};
+const DATA = {"maj":"","scores":[],"classements":[],"buteurs":[],"passeurs":[],"paris":[],"historique":[],"calendrier":[],"statistiques":[],"articles":[]};
 /* ===== FIN DES DONNÉES ===== */
 
 const COMPS = {
@@ -183,9 +219,10 @@ const COMPS = {
   LIGA:{nom:"Liga", zones:{ldc:4, eur:6, bar:[], rel:3}},
   SA:{nom:"Serie A", zones:{ldc:4, eur:6, bar:[], rel:3}},
   BL:{nom:"Bundesliga", zones:{ldc:4, eur:6, bar:[16], rel:2}},
-  LDC:{nom:"Ligue des champions", zones:{ldc:8, eur:24, bar:[], rel:12}, ldc:true}
+  LDC:{nom:"Ligue des champions", zones:{ldc:8, eur:24, bar:[], rel:12}, ldc:true},
+  MMA:{nom:"MMA"}
 };
-const ORDER = ["L1","PL","LIGA","SA","BL","LDC"];
+const ORDER = ["L1","PL","LIGA","SA","BL","LDC","MMA"];
 const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 let filtre = "ALL";
@@ -341,32 +378,81 @@ function renderStats(){
   for(const c of ORDER){
     if(!garde(c)) continue;
     const st = DATA.statistiques.filter(s=>s.competition===c);
-    const bt = DATA.buteurs.filter(b=>b.competition===c).sort((a,b)=>num(a.rang)-num(b.rang)||num(b.buts)-num(a.buts));
-    if(!st.length && !bt.length) continue;
+    if(!st.length) continue;
     h += `<h2 class="comp-title"><span class="bar" style="background:${col(c)}"></span>${esc(nomComp(c))}</h2>`;
     if(st.length) h += `<div class="stats-grid">${st.map(s=>`<div class="stat" style="--c:${col(c)}"><p class="k">${esc(s.indicateur)}</p><p class="v">${esc(/^-?\d+\.\d+$/.test(String(s.valeur))?String(s.valeur).replace(".",","):s.valeur)}</p><p class="w">${esc(s.equipe_ou_joueur)}</p></div>`).join("")}</div>`;
-    if(bt.length){
-      const passes = present(bt,"passes"), matchs = present(bt,"matchs");
-      h += `<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>#</th><th class="l">Meilleurs buteurs</th><th class="l">Club</th><th>Buts</th>${passes?"<th>Passes</th>":""}${matchs?"<th>Matchs</th>":""}</tr></thead><tbody>${bt.map(b=>`<tr><td class="rk">${esc(b.rang)}</td><td class="team">${esc(b.joueur)}</td><td class="l">${esc(b.equipe)}</td><td class="pts">${esc(b.buts)}</td>${passes?`<td>${esc(b.passes)}</td>`:""}${matchs?`<td>${esc(b.matchs)}</td>`:""}</tr>`).join("")}</tbody></table></div>`;
-    }
   }
   return h || vide("Pas de statistique pour cette compétition.");
 }
 
-function renderPasseurs(){
+function tableJoueurs(rows, titre, cle, autre){
+  if(!rows.length) return "";
+  const a = present(rows,autre), m = present(rows,"matchs");
+  const lib = {buts:"Buts", passes:"Passes"};
+  return `<div><h3>${titre}</h3><div class="table-wrap"><table><thead><tr><th>#</th><th class="l">Joueur</th><th class="l">Club</th><th>${lib[cle]}</th>${a?`<th>${lib[autre]}</th>`:""}${m?"<th>Matchs</th>":""}</tr></thead><tbody>${rows.map(p=>`<tr><td class="rk">${esc(p.rang)}</td><td class="team">${esc(p.joueur)}</td><td class="l">${esc(p.equipe)}</td><td class="pts">${esc(p[cle])}</td>${a?`<td>${esc(p[autre])}</td>`:""}${m?`<td>${esc(p.matchs)}</td>`:""}</tr>`).join("")}</tbody></table></div></div>`;
+}
+function renderJoueurs(){
   let h = "";
   for(const c of ORDER){
     if(!garde(c)) continue;
-    const ps = (DATA.passeurs||[]).filter(p=>p.competition===c).sort((a,b)=>num(a.rang)-num(b.rang)||num(b.passes)-num(a.passes));
-    if(!ps.length) continue;
-    const buts = present(ps,"buts"), matchs = present(ps,"matchs");
+    const tri = k => (a,b)=>num(a.rang)-num(b.rang)||num(b[k])-num(a[k]);
+    const bt = DATA.buteurs.filter(b=>b.competition===c).sort(tri("buts"));
+    const ps = (DATA.passeurs||[]).filter(p=>p.competition===c).sort(tri("passes"));
+    if(!bt.length && !ps.length) continue;
     h += `<h2 class="comp-title"><span class="bar" style="background:${col(c)}"></span>${esc(nomComp(c))}</h2>`;
-    h += `<div class="table-wrap"><table><thead><tr><th>#</th><th class="l">Meilleurs passeurs</th><th class="l">Club</th><th>Passes</th>${buts?"<th>Buts</th>":""}${matchs?"<th>Matchs</th>":""}</tr></thead><tbody>${ps.map(p=>`<tr><td class="rk">${esc(p.rang)}</td><td class="team">${esc(p.joueur)}</td><td class="l">${esc(p.equipe)}</td><td class="pts">${esc(p.passes)}</td>${buts?`<td>${esc(p.buts)}</td>`:""}${matchs?`<td>${esc(p.matchs)}</td>`:""}</tr>`).join("")}</tbody></table></div>`;
+    h += `<div class="duo">${tableJoueurs(bt,"Meilleurs buteurs","buts","passes")}${tableJoueurs(ps,"Meilleurs passeurs","passes","buts")}</div>`;
   }
-  return h || vide("Pas de classement des passeurs pour cette compétition.");
+  return h || vide("Pas de classement des buteurs ni des passeurs pour cette compétition.");
 }
 
-const RENDER = {une:renderUne, scores:renderScores, classements:renderClassements, calendrier:renderCalendrier, stats:renderStats, passeurs:renderPasseurs};
+const CATS = [["safe","Safe","les plus probables"],["fun","Fun","plus risqués, mieux payés"],["hyperfun","Hyperfun","le coup de poker"]];
+const decimal = v => String(v??"").replace(".",",");
+function bilanParis(){
+  const joues = (DATA.historique||[]).filter(p=>p.statut==="gagne"||p.statut==="perdu");
+  if(!joues.length) return "";
+  const bloc = (liste, titre) => {
+    if(!liste.length) return "";
+    const g = liste.filter(p=>p.statut==="gagne");
+    const mises = liste.reduce((s,p)=>s+(num(p.mise_pct)||0),0);
+    const gain = liste.reduce((s,p)=>s+(p.statut==="gagne" ? (num(p.mise_pct)||0)*((num(p.cote)||1)-1) : -(num(p.mise_pct)||0)),0);
+    const rdt = mises ? Math.round(gain/mises*100) : 0;
+    return `<div>${titre}<b>${g.length} / ${liste.length}</b>rendement ${rdt>0?"+":""}${rdt} %</div>`;
+  };
+  return `<div class="bilan">${bloc(joues,"Bilan depuis le début")}${CATS.map(([k,n])=>bloc(joues.filter(p=>p.categorie===k),n)).join("")}</div>`;
+}
+function carteParis(p){
+  const r = String(p.risque||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const quand = `${dateLongue(p.date)}${p.heure_paris?` à ${esc(p.heure_paris).replace(":"," h ")}`:""}`;
+  const v = num(p.value);
+  return `<article class="bet" style="--k:var(--${esc(p.categorie)})">
+    <p class="quand"><span class="dot" style="background:${col(p.competition)}"></span>${esc(p.evenement || nomComp(p.competition))} · ${quand}</p>
+    <p class="affiche">${esc(p.match)}</p>
+    <p class="pari">${esc(p.pari)}</p>
+    <div class="chiffres">
+      <div><span>Probabilité</span><b>${esc(p.proba_agent)} %</b><small>selon notre agent</small></div>
+      <div><span>Cote</span><b>${esc(decimal(p.cote))}</b><small>${esc(p.bookmaker)}</small></div>
+      <div><span>Risque</span><span class="risque ${esc(r)}">${esc(p.risque)}</span></div>
+    </div>
+    <p class="plus-info">Le bookmaker estime ${esc(p.proba_book)} %${v!==null?` · écart ${v>0?"+":""}${esc(p.value)} %`:""}${p.mise_pct?` · mise conseillée ${esc(decimal(p.mise_pct))} % du budget`:""}</p>
+    ${p.analyse?`<p class="analyse">${esc(p.analyse)}</p>`:""}
+    ${sources(p.sources)}
+  </article>`;
+}
+function renderParis(){
+  const ps = (DATA.paris||[]).filter(p=>garde(p.competition));
+  let h = `<p class="intro">Les paris retenus par notre agent pour les prochains jours. Pour chacun : la probabilité qu'il estime, la meilleure cote relevée (Winamax ou Betclic en priorité) et le niveau de risque. La mise conseillée est un pourcentage d'un budget que vous fixez à l'avance.</p>`;
+  h += bilanParis();
+  if(!ps.length) h += vide("Pas de pari sur cette compétition pour cette période.");
+  for(const [k,n,sous] of CATS){
+    const l = ps.filter(p=>p.categorie===k).sort((a,b)=>(a.date+a.heure_paris).localeCompare(b.date+b.heure_paris));
+    if(!l.length) continue;
+    h += `<h2 class="cat-title" style="--k:var(--${k})">${n} <small>${sous}</small></h2><div class="bets">${l.map(carteParis).join("")}</div>`;
+  }
+  h += `<div class="prevention"><strong>Jouer comporte des risques : endettement, isolement, dépendance. Pour être aidé, appelez le 09 74 75 13 13 (appel non surtaxé).</strong>Interdit aux moins de 18 ans. Aucun pari n'est gagné d'avance : ces probabilités sont des estimations, pas des certitudes.</div>`;
+  return h;
+}
+
+const RENDER = {une:renderUne, scores:renderScores, classements:renderClassements, calendrier:renderCalendrier, stats:renderStats, joueurs:renderJoueurs, paris:renderParis};
 let onglet = "une";
 function draw(){ document.getElementById("p-"+onglet).innerHTML = RENDER[onglet](); }
 function setFiltre(c){
@@ -386,7 +472,7 @@ function setOnglet(t){
     const [d,t] = DATA.maj.split(/[ T]/);
     document.getElementById("maj").textContent = `Mis à jour le ${dateLongue(d).toLowerCase()}${t?` à ${t.slice(0,5).replace(":"," h ")}`:""}`;
   }
-  const comps = ORDER.filter(c => [DATA.scores,DATA.classements,DATA.calendrier,DATA.statistiques,DATA.articles,DATA.passeurs||[]].some(l=>l.some(r=>r.competition===c)));
+  const comps = ORDER.filter(c => [DATA.scores,DATA.classements,DATA.calendrier,DATA.statistiques,DATA.articles,DATA.passeurs||[],DATA.paris||[]].some(l=>l.some(r=>r.competition===c)));
   document.getElementById("filters").innerHTML =
     `<button class="chip" data-c="ALL" aria-pressed="true">Toutes</button>` +
     comps.map(c=>`<button class="chip" data-c="${c}" aria-pressed="false"><span class="dot" style="background:${col(c)}"></span>${esc(nomComp(c))}</button>`).join("");
@@ -396,8 +482,10 @@ function setOnglet(t){
   const barre = document.querySelector("nav.tabs .wrap"), nav = document.querySelector("nav.tabs");
   const majFondu = () => nav.style.setProperty("--fade", barre.scrollLeft + barre.clientWidth < barre.scrollWidth - 4 ? 1 : 0);
   barre.addEventListener("scroll", majFondu, {passive:true}); window.addEventListener("resize", majFondu); majFondu();
-  // Onglet masqué tant que la Collecte n'a fourni aucun passeur (le site n'affiche jamais de trou)
-  if(!(DATA.passeurs||[]).length){ const b=document.querySelector('.tab[data-tab="passeurs"]'); if(b) b.hidden = true; delete RENDER.passeurs; }
+  // Onglets masqués quand ils n'ont rien à montrer (le site n'affiche jamais de trou)
+  const masquer = t => { const b=document.querySelector(`.tab[data-tab="${t}"]`); if(b) b.hidden = true; delete RENDER[t]; };
+  if(!DATA.buteurs.length && !(DATA.passeurs||[]).length) masquer("joueurs");
+  if(!(DATA.paris||[]).length) masquer("paris");
   const h = location.hash.slice(1);
   setOnglet(RENDER[h] ? h : "une");
 })();
