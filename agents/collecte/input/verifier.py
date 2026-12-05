@@ -81,7 +81,7 @@ def verifier_scores(rows):
                     prio = "important" if (recente is None or m.get("journee") == str(recente)) else "mineur"
                     trou(prio, "Scores", c, "buteurs manquants", nom_match(m), {"match": nom_match(m), "date": m.get("date")})
                 elif b:
-                    if b.startswith("/") or b.startswith(" /") or b.endswith("/") or "  " in b:
+                    if (b.lstrip().startswith("/") and int(d) > 0) or (b.rstrip().endswith("/") and int(e) > 0) or "  " in b:
                         trou("mineur", "Scores", c, "format des buteurs", f"{nom_match(m)} : « {b} »")
                     if int(d) > 0 and int(e) > 0 and " / " not in b:
                         trou("mineur", "Scores", c, "séparateur domicile / extérieur absent", f"{nom_match(m)} : « {b} »")
