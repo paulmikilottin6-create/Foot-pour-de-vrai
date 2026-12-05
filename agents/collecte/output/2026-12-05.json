@@ -1,9 +1,9 @@
 {
  "passage": "2026-12-05",
- "type": "planifié (samedi après-midi, hors créneau habituel)",
+ "type": "2e passage du samedi (test manuel du propriétaire, vers 17 h 46)",
  "periode": [
-  "2026-12-04 23:28",
-  "2026-12-05 15:40"
+  "2026-12-05 15:40",
+  "2026-12-05 18:25"
  ],
  "source_donnees": "recherche web (outil de données sportives absent de la session)",
  "journees": {
@@ -81,7 +81,51 @@
    "LDC": 9
   }
  },
+ "matchs_mis_a_jour": [
+  "PL J14 Aston Villa 2-3 Crystal Palace",
+  "LIGA J15 Racing Santander 1-2 Deportivo La Corogne",
+  "LIGA J15 Rayo Vallecano 2-1 Levante",
+  "SA J14 Monza 2-0 Côme",
+  "BL J12 SC Freiburg 1-1 Hoffenheim",
+  "BL J12 RB Leipzig 1-3 Mayence",
+  "BL J12 Augsbourg 2-0 FC Cologne",
+  "BL J12 Bayer Leverkusen 3-1 Borussia Mönchengladbach",
+  "BL J12 Union Berlin 1-2 Hambourg SV"
+ ],
+ "a_venir": 34,
  "articles": [
+  {
+   "type": "grand",
+   "titre": "Bus bloqué, coup d'envoi retardé : Manchester United dans la tourmente avant Coventry",
+   "chapeau": "Des supporters ont empêché le bus mancunien de quitter Carrington, repoussant de 95 minutes le coup d'envoi face à Coventry. Sur le terrain, Matheus Cunha a frappé deux fois en dix minutes pour un club dernier de Premier League.",
+   "texte": "Il était censé s'agir d'un match comme un autre, un samedi de décembre, face à Coventry, 14e du classement. Il est devenu le symbole d'un club en crise ouverte. Quelques heures avant ce match comptant pour la 14e journée de Premier League, des supporters de Manchester United ont empêché le bus de l'équipe de quitter le centre d'entraînement de Carrington. Au même moment, d'autres groupes manifestaient aux abords d'Old Trafford.\n\n## Un bus bloqué, un coup d'envoi repoussé\n\nLa police a dû intervenir à Carrington, où une partie des manifestants avançaient masqués. Selon plusieurs médias britanniques relayés en Allemagne, Mauricio Pochettino est allé lui-même parler aux forces de l'ordre et aux protestataires, et les joueurs auraient finalement rejoint le stade en minibus. Le club a évoqué des « circonstances imprévues » pour expliquer le retard.\n\nConséquence directe : le coup d'envoi, prévu à 16 h, a été décalé à 17 h 35, soit plus d'une heure et demie d'attente pour les spectateurs déjà installés. Une scène rarissime en Premier League, où le calendrier est réglé à la minute près par les diffuseurs.\n\n## La direction dans le viseur\n\nLes manifestants ne visaient pas les joueurs mais l'étage du dessus. Leurs banderoles réclamaient le départ du directeur général Omar Berrada, du copropriétaire Jim Ratcliffe et de la famille Glazer, quelques jours après celui du directeur sportif Jason Wilcox. L'un des messages affichés résumait l'état d'esprit : un dirigeant est parti, les autres doivent suivre.\n\nLa colère s'explique par le classement. United a abordé cette journée avec 8 points en 13 matchs, à la dernière place du championnat. Pochettino, arrivé pour remplacer Michael Carrick, renvoyé, restait sur trois défaites de suite en championnat. Pour un club habitué aux premiers rôles, la menace de relégation n'est plus une hypothèse lointaine, mais une réalité comptable.\n\n## Cunha répond sur le terrain\n\nUne fois le ballon enfin lancé, les joueurs ont semblé vouloir couper court au malaise. La rencontre a pourtant commencé par un coup dur : Matthijs de Ligt, touché à la cuisse, a dû céder sa place à Leny Yoro dès la 4e minute.\n\nMatheus Cunha s'est ensuite chargé d'apaiser Old Trafford. Le Brésilien a marqué deux fois en deux minutes, à la 8e puis à la 10e, chaque fois servi par Bruno Fernandes. United menait donc 2-0 après dix minutes, un début de match idéal sur le papier, qui ne suffit pas à effacer la journée. Le match se poursuivait au moment où ces lignes étaient écrites ; le résultat final figurera dans l'onglet des scores au prochain passage.\n\nQuelle que soit l'issue, l'image restera celle d'un bus immobilisé et d'un stade qui attend. Pour Manchester United, la bataille du maintien se joue désormais aussi en dehors du terrain, et la prochaine journée l'emmène à Crystal Palace, autre mal classé, pour un duel direct pour le maintien.",
+   "sujet": "polemique",
+   "competition": "PL",
+   "sources": "https://sport.sky.de/fussball/artikel/fan-proteste-eskalieren-united-bus-vor-premier-league-spiel-blockiert/13620274/34130 | https://www.t-online.de/sport/fussball/international/id_101563184/krise-eskaliert-fans-von-manchester-united-blockieren-bus.html | https://sport.sky.de/fussball/artikel/spiel-zwischen-manchester-united-und-coventry-city-wegen-fan-aufkommens-verspaetet/13620339/34348 | https://sport.sky.de/fussball/man-united-vs-coventry/live/559580 | https://www.t-online.de/sport/live-ticker/fussball/english-premier-league/sdc_fm-58658/manunited-coventry-english-premier-league-im-liveticker.html",
+   "date": "2026-12-05"
+  },
+  {
+   "type": "synthese",
+   "titre": "Doublé de Mateta : Crystal Palace s'impose à Aston Villa malgré la fin de match",
+   "chapeau": "",
+   "texte": "Crystal Palace a pris trois points précieux à Villa Park (2-3) grâce à un doublé de Jean-Philippe Mateta (13e, 42e) et à un but de Yéremy Pino (35e), pour un 3-0 à la pause. Aston Villa est revenu en fin de rencontre par Alysson (79e) et Brian Madjo (84e), sans parvenir à égaliser. Palace remonte à 10 points et passe 18e.",
+   "sujet": "match",
+   "competition": "PL",
+   "sources": "https://sport.sky.de/fussball/aston-villa-vs-crystal-palace/live/559574 | https://www.t-online.de/sport/live-ticker/fussball/english-premier-league/sdc_fm-58652/villa-palace-english-premier-league-im-liveticker.html",
+   "date": "2026-12-05"
+  },
+  {
+   "type": "synthese",
+   "titre": "Varela, 12e but de la saison : Monza fait tomber Côme",
+   "chapeau": "",
+   "texte": "Monza a battu Côme 2-0 samedi après-midi, avec des buts de Gustavo Varela (29e) et de Ricardo Mangas (56e). Varela, désormais à 12 buts, reste le dauphin de Donyell Malen au classement des buteurs. Monza remonte à 13 points, Côme reste 5e, et la Lazio devient la seule meilleure défense de Serie A.",
+   "sujet": "match",
+   "competition": "SA",
+   "sources": "https://www.ansa.it/sito/notizie/sport/calcio/2026/12/05/serie-a-colpo-del-monza-trascinato-da-varela-cade-ancora-il-como_ff40ae5d-e1ef-43bf-ab6e-cc125941a01a.html | https://www.tuttomercatoweb.com/altre-notizie/monza-como-2-0-tabellino-gara-2300740 | https://www.sportschau.de/live-und-ergebnisse/fussball/italien-serie-a/ma12131203/ac-monza_como-1907/spielverlauf",
+   "date": "2026-12-05"
+  }
+ ],
+ "articles_passage_precedent": [
   {
    "type": "grand",
    "titre": "Chelsea écrase Liverpool et s'offre la meilleure attaque d'Angleterre",

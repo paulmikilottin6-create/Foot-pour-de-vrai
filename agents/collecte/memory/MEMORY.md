@@ -17,7 +17,9 @@ Fichier écrit et tenu à jour par l'agent lui-même. Il ne contient que les le�
 - **Sheets convertit en date les décimaux du type `3.07`**, qui se relisent `03.07`. Écrire ces valeurs avec une apostrophe en tête (`'3.07`) et toujours relire Statistiques après écriture. Les dates `AAAA-MM-JJ` et les heures envoyées comme chaînes restent du texte. (2026-12-05)
 - Git : le clone HTTPS marche, mais le push est refusé par le proxy (dépôt hors de la liste autorisée de la session planifiée). Le commit passe par le connecteur GitHub (`push_files`). (2026-12-04)
 - Dans une session planifiée, certaines URL sont refusées par WebFetch (« autorisation non accordée ») : pages de résultats sportschau, pages /match/ de maxifoot, sport.sky.it, bbc.com, fiches joueurs de bundesliga.com. Prévoir une source de repli dans le brief. (2026-12-05)
-- Un passage peut se déclencher hors créneau (samedi 15 h 22 le 2026-12-05). Le faire quand même : les matchs en cours restent `a_venir`, sans score. (2026-12-05)
+- Un passage peut se déclencher hors créneau (samedi 15 h 22, puis 17 h 46 le 2026-12-05). Le faire quand même : les matchs en cours restent `a_venir`, sans score. **Ne jamais faire attendre un sous-agent la fin des matchs** : publier l'état du moment (l'agent Paris attend la Collecte). (2026-12-05)
+- Passage rapproché (quelques heures après le précédent) : brief « mise à jour » où chaque sous-agent reprend le Sheet et ne recherche que les matchs `a_venir`. Durée de 3 à 27 minutes selon la compétition ; c'est la PL qui a été la plus longue, avec ses matchs en cours. (2026-12-05)
+- Le jour même, beaucoup de pages sont servies en copie d'avant-match : t-online, laliga.com, bundesliga.com, sportschau blitztabelle, fantacalcio. Préférer les pages de match en direct. (2026-12-05)
 
 ## Où trouver quoi (dernière mise à jour 2026-12-05)
 | Info | Compétition | Marche | Échoue |
@@ -29,10 +31,10 @@ Fichier écrit et tenu à jour par l'agent lui-même. Il ne contient que les le�
 | Numéro de journée | BL | ticker t-online, bundesliga.com | — |
 | Numéro de journée | LDC | sportschau `/uefa-champions-league/se125038/2026-2027/gmN/` | URL sportschau sans saison (refusée) |
 | Buteurs d'un match | L1 | t-online (tableau), sofascore, maxifoot (page des résultats) | maxifoot /match/ (refusée) |
-| Buteurs d'un match | PL | tickers t-online (une seule source), sport.sky.de | BBC (refusée) |
-| Buteurs d'un match | LIGA | sportschau (pages des matchs), ESPN | — |
-| Buteurs d'un match | SA | fantacalcio.it riepilogo, ANSA, vavel.it | sport.sky.it (refusée) |
-| Buteurs d'un match | BL | t-online, hessenschau | — |
+| Buteurs d'un match | PL | sport.sky.de (live, daten), tickers t-online, thescore, gidstats | BBC (refusée), ESPN scoreboard (robots) |
+| Buteurs d'un match | LIGA | sportschau (pages des matchs), diretta.it (jour même), ESPN | laliga.com (cache le jour même) |
+| Buteurs d'un match | SA | sportschau `/spielverlauf` (jour même), tuttomercatoweb tabellino, ANSA, fantacalcio.it riepilogo (le lendemain) | sport.sky.it (refusée) |
+| Buteurs d'un match | BL | sportschau liveticker et ran.joyn (même fournisseur : chercher une 3e source), t-online, hessenschau | bundesliga.com (cache le jour même) |
 | Buteurs d'un match | LDC | uefa.com, bluewin, volksstimme | PDF uefa newsfiles (une erreur 0-0) |
 | Heures | PL | datencenter.dfb.de (heure allemande = heure de Paris) | — |
 | Heures | LDC | pages des journées sportschau (18:45 ou 21:00) | — |
@@ -60,9 +62,9 @@ Fichier écrit et tenu à jour par l'agent lui-même. Il ne contient que les le�
 - Forme_5 : se recalcule à partir des 5 dernières journées collectées ; la plus récente à droite. (2026-12-04)
 - LIGA 2026-27 : des matchs de la J23 ont été avancés au 2 décembre (Supercoupe en janvier) : Real Sociedad-Real Madrid et Barça-Atlético. Ils comptent au classement, mais sont exclus de Scores. Athletic-Rayo (J8) est en retard. (2026-12-04)
 - Noms d'équipes : noms français usuels (FC Barcelone, FC Séville, Naples, Côme, Bayern Munich, Werder Brême, SC Freiburg, etc.). La table de correspondance est dans `output/2026-12-05.json` (`noms_equipes`). Garder les mêmes noms d'un passage à l'autre. (2026-12-04)
-- La colonne `enjeu` du Calendrier se calcule à partir du classement :
-  - championnats : leader en jeu, choc du top 4, duel pour l'Europe (top 6), duel pour le maintien (4 derniers) ;
-  - LDC : leader en jeu, choc du top 8, bataille pour le top 8, duel pour les barrages ;
+- La colonne `enjeu` du Calendrier se calcule à partir du classement, avec ces formulations exactes (demande du Site) :
+  - championnats : `Leader en jeu (Équipe)`, `Choc du top 4`, `Duel pour l'Europe` (top 6), `Duel pour le maintien` (4 derniers, 3 pour un championnat à 18) ;
+  - LDC : `Leader en jeu (Équipe)`, `Choc du top 8`, `Bataille pour le top 8` (top 8 contre 9e-12e), `Duel pour les barrages` (9e-24e) ;
   - les autres matchs gardent un enjeu vide.
   (2026-12-04)
 - Calendrier LDC 2026-27 : J6 les 8 et 9/12. (2026-12-05)
@@ -70,6 +72,7 @@ Fichier écrit et tenu à jour par l'agent lui-même. Il ne contient que les le�
 ## Rédaction
 - Grand article : prévoir 3 intertitres d'au moins 2 paragraphes chacun (513 mots le 2026-12-04, 473 le 2026-12-05). (2026-12-04)
 - Vérifier chaque superlatif contre le classement avant publication (« meilleure attaque », « seule équipe… ») : les égalités sont fréquentes. (2026-12-04)
+- La colonne `sources` des articles ne cite **que des pages réellement ouvertes et lues avec succès** (demande du Site, 2026-12-05). Le dire au sous-agent de veille.
 - Un fait qui ne s'appuie que sur une seule source est écarté (par exemple les noms d'entraîneurs non confirmés ou une suspension supposée). Si les minutes divergent, ne pas citer la minute. (2026-12-05)
 - Blessures et transferts sont difficiles à dater et à recouper dans le temps imparti : demander explicitement au sous-agent de veille au moins un sujet blessure ou transfert. (2026-12-05)
 
@@ -83,4 +86,7 @@ Fichier écrit et tenu à jour par l'agent lui-même. Il ne contient que les le�
 - 2026-12-05 : Chelsea 3-0 Liverpool, rouge de Barcola, Chelsea meilleure attaque (grand article, PL)
 - 2026-12-05 : Toulouse 0-2 PSG à dix, 10e victoire de suite (synthèse, L1)
 - 2026-12-05 : Bologne 1-0 Roma, première défaite de la Roma (synthèse, SA)
-- Sujets en réserve, non traités : Man United 19e ; Lille 2-1 Bayern en LDC ; Tottenham-Arsenal (dimanche 6/12) ; Brentford-Man City ; Schalke-Dortmund (dimanche 6/12) ; Arsenal-Real Madrid et Barça-City en LDC J6.
+- 2026-12-05 (soir) : manifestation des supporters de Manchester United, bus bloqué, coup d'envoi retardé contre Coventry (grand article, PL)
+- 2026-12-05 (soir) : Aston Villa 2-3 Crystal Palace, doublé de Mateta (synthèse, PL)
+- 2026-12-05 (soir) : Monza 2-0 Côme, 12e but de Varela (synthèse, SA)
+- Sujets en réserve, non traités : triplé de Schick, Leverkusen 2e (BL) ; Leipzig 1-3 Mayence ; blessure de De Ligt (diagnostic à venir) ; Man United 19e ; Lille 2-1 Bayern en LDC ; Tottenham-Arsenal (dimanche 6/12) ; Brentford-Man City ; Schalke-Dortmund (dimanche 6/12) ; Arsenal-Real Madrid et Barça-City en LDC J6.
