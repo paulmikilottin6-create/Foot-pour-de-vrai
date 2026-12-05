@@ -9,6 +9,7 @@
 | Scores | competition, journee, date, domicile, score_dom, score_ext, exterieur, buteurs, statut, heure_paris | remplacé |
 | Classements | competition, rang, equipe, points, joues, gagnes, nuls, perdus, bp, bc, diff, forme_5 | remplacé |
 | Buteurs | competition, rang, joueur, equipe, buts, passes, matchs | remplacé |
+| Passeurs | competition, rang, joueur, equipe, passes, buts, matchs | remplacé (top 10 des passeurs décisifs, triés par passes) |
 | Calendrier | competition, date, heure_paris, domicile, exterieur, enjeu, journee | remplacé |
 | Statistiques | competition, indicateur, valeur, equipe_ou_joueur | remplacé |
 | Articles | type (grand / synthese), titre, chapeau, texte, sujet (match / blessure / transfert / polemique), competition, sources, date | remplacé |

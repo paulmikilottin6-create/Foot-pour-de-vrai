@@ -9,7 +9,7 @@ en-têtes compris (ligne 1) :
 {
   "maj": "2026-12-04 19:30",
   "Scores": [["competition", "journee", ...], ["L1", "", ...], ...],
-  "Classements": [...], "Buteurs": [...], "Calendrier": [...],
+  "Classements": [...], "Buteurs": [...], "Passeurs": [...], "Calendrier": [...],
   "Statistiques": [...], "Articles": [...]
 }
 L'onglet Sources n'est jamais lu ni affiché.
@@ -17,7 +17,7 @@ L'onglet Sources n'est jamais lu ni affiché.
 import json, re, sys
 from pathlib import Path
 
-ONGLETS = {"Scores": "scores", "Classements": "classements", "Buteurs": "buteurs",
+ONGLETS = {"Scores": "scores", "Classements": "classements", "Buteurs": "buteurs", "Passeurs": "passeurs",
            "Calendrier": "calendrier", "Statistiques": "statistiques", "Articles": "articles"}
 TEMPLATE = Path(__file__).with_name("template.html")
 MOTS_INTERDITS = re.compile(r"source inaccessible|paywall|données indisponibles|donnée manquante", re.I)
@@ -45,7 +45,7 @@ def main(src, dst):
     # Contrôles avant publication
     problemes = []
     for cle in ONGLETS.values():
-        if cle != "buteurs" and not data[cle]:
+        if cle not in ("buteurs", "passeurs") and not data[cle]:
             problemes.append(f"onglet vide : {cle}")
     if not any(a.get("type") == "grand" for a in data["articles"]):
         problemes.append("aucun grand article")
