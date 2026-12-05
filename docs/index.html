@@ -154,6 +154,32 @@ tr.z-rel td.rk{border-left-color:var(--red)}
 .bet .plus-info{font-size:13px;color:var(--muted);margin:0}
 .bet .analyse{font-size:15px;margin:0}
 .bet .sources{margin-top:0}
+.vue-paris{display:flex;gap:8px;margin:18px 0 0}
+.hist-tete{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;margin:18px 0 6px}
+.solde{font-family:var(--display);font-weight:400;font-size:clamp(40px,6vw,64px);line-height:1}
+.solde-txt{font-size:15px;color:var(--muted);margin:4px 0 0;max-width:46ch}
+.budget label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.budget input{font:700 18px/1 var(--text);width:120px;padding:8px 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
+.graph{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px 10px;margin-top:14px;position:relative}
+.graph h3{font-size:15px;font-weight:800;margin:0 0 2px}
+.graph .sous{font-size:13px;color:var(--muted);margin:0 0 8px}
+.graph svg{display:block;width:100%;height:auto;overflow:visible}
+.graph svg text{font:500 10px var(--text);fill:var(--muted)}
+.legende{display:flex;gap:16px;font-size:13px;color:var(--ink);margin:6px 0 0}
+.legende i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bulle{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:13px;line-height:1.35;padding:7px 9px;border-radius:4px;max-width:240px;opacity:0;transition:opacity .1s;z-index:5}
+.statut{display:inline-block;font:700 12px/1 var(--text);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.statut.gagne{background:#DDF3E5;color:#11603A} .statut.perdu{background:#FDE2E1;color:#A3201A} .statut.annule,.statut.en_attente{background:#ECEAE4;color:#55524B}
+.hist-table td{white-space:normal;vertical-align:top}
+.hist-table td.n{white-space:nowrap}
+.hist-table .reel{font-size:13px;color:var(--muted)}
+.d-mob{display:none}
+@media (max-width:600px){
+  .hist-table{min-width:0;font-size:14px}
+  .hist-table .d{display:none}
+  .d-mob{display:inline}
+  .hist-table th,.hist-table td{padding:8px 5px}
+}
 .prevention{margin-top:28px;border:2px solid var(--ink);border-radius:4px;padding:14px 16px;font-size:14px;background:var(--card)}
 .prevention strong{display:block;margin-bottom:4px}
 
@@ -438,19 +464,111 @@ function carteParis(p){
     ${sources(p.sources)}
   </article>`;
 }
+let vueParis = "avenir";
+let budget = 100;
+try{ const b = Number(localStorage.getItem("fpdv-budget")); if(b>0) budget = b; }catch(e){}
+const euros = v => `${v>0?"+":v<0?"−":""}${Math.abs(v).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})} €`;
+const PREVENTION = `<div class="prevention"><strong>Jouer comporte des risques : endettement, isolement, dépendance. Pour être aidé, appelez le 09 74 75 13 13 (appel non surtaxé).</strong>Interdit aux moins de 18 ans. Aucun pari n'est gagné d'avance : ces probabilités sont des estimations, pas des certitudes.</div>`;
+function setVueParis(v){ vueParis = v; draw(); }
+function setBudget(v){ const n = Number(String(v).replace(",",".")); if(n>0){ budget = n; try{ localStorage.setItem("fpdv-budget", n); }catch(e){} draw(); } }
+function gainEuros(p){
+  const mise = budget * (num(p.mise_pct)||0) / 100;
+  return p.statut==="gagne" ? mise*((num(p.cote)||1)-1) : p.statut==="perdu" ? -mise : 0;
+}
 function renderParis(){
-  const ps = (DATA.paris||[]).filter(p=>garde(p.competition));
-  let h = `<p class="intro">Les paris retenus par notre agent pour les prochains jours. Pour chacun : la probabilité qu'il estime, la meilleure cote relevée (Winamax ou Betclic en priorité) et le niveau de risque. La mise conseillée est un pourcentage d'un budget que vous fixez à l'avance.</p>`;
+  const aVenir = (DATA.paris||[]).filter(p=>garde(p.competition));
+  const histo = (DATA.historique||[]).filter(p=>garde(p.competition));
+  let h = (DATA.historique||[]).length ? `<div class="vue-paris"><button class="chip" aria-pressed="${vueParis==="avenir"}" onclick="setVueParis('avenir')">Paris à venir</button><button class="chip" aria-pressed="${vueParis==="historique"}" onclick="setVueParis('historique')">Historique</button></div>` : "";
+  if(vueParis==="historique" && (DATA.historique||[]).length) return h + renderHistorique(histo) + PREVENTION;
+  h += `<p class="intro">Les paris retenus par notre agent pour les prochains jours. Pour chacun : la probabilité qu'il estime, la meilleure cote relevée (Winamax ou Betclic en priorité) et le niveau de risque. La mise conseillée est un pourcentage d'un budget que vous fixez à l'avance.</p>`;
   h += bilanParis();
-  if(!ps.length) h += vide("Pas de pari sur cette compétition pour cette période.");
+  if(!aVenir.length) h += vide((DATA.paris||[]).length ? "Pas de pari sur cette compétition pour cette période." : "Les prochains paris arrivent au prochain passage de l'agent.");
   for(const [k,n,sous] of CATS){
-    const l = ps.filter(p=>p.categorie===k).sort((a,b)=>(a.date+a.heure_paris).localeCompare(b.date+b.heure_paris));
+    const l = aVenir.filter(p=>p.categorie===k).sort((a,b)=>(a.date+a.heure_paris).localeCompare(b.date+b.heure_paris));
     if(!l.length) continue;
     h += `<h2 class="cat-title" style="--k:var(--${k})">${n} <small>${sous}</small></h2><div class="bets">${l.map(carteParis).join("")}</div>`;
   }
-  h += `<div class="prevention"><strong>Jouer comporte des risques : endettement, isolement, dépendance. Pour être aidé, appelez le 09 74 75 13 13 (appel non surtaxé).</strong>Interdit aux moins de 18 ans. Aucun pari n'est gagné d'avance : ces probabilités sont des estimations, pas des certitudes.</div>`;
+  return h + PREVENTION;
+}
+function renderHistorique(histo){
+  const fin = histo.filter(p=>p.statut==="gagne"||p.statut==="perdu").sort((a,b)=>(a.date+(a.heure_paris||"")+a.id).localeCompare(b.date+(b.heure_paris||"")+b.id));
+  const total = fin.reduce((s,p)=>s+gainEuros(p),0);
+  const g = fin.filter(p=>p.statut==="gagne").length;
+  let h = `<div class="hist-tete"><div><div class="solde">${euros(total)}</div><p class="solde-txt">Si vous aviez misé à chaque fois la somme conseillée par l'agent, avec un budget de ${budget.toLocaleString("fr-FR")} € (mises calculées sur ce budget de départ). ${g} pari${g>1?"s":""} gagné${g>1?"s":""} sur ${fin.length}.</p></div>
+    <div class="budget"><label for="budget">Votre budget (€)</label><input id="budget" type="number" min="1" step="10" value="${budget}" onchange="setBudget(this.value)"></div></div>`;
+  if(fin.length){
+    h += graphBarres(fin) + graphCourbe(fin);
+  } else {
+    h += vide("Aucun pari terminé pour l'instant sur cette sélection.");
+  }
+  // Historique des 14 derniers jours
+  const limite = new Date(Date.now() - 14*864e5).toISOString().slice(0,10);
+  const recents = histo.filter(p=>(p.date||"")>=limite).sort((a,b)=>(b.date+(b.heure_paris||"")).localeCompare(a.date+(a.heure_paris||"")));
+  if(recents.length){
+    const lib = {gagne:"✓ Gagné", perdu:"✗ Perdu", annule:"Annulé", en_attente:"En attente"};
+    h += `<h2 class="cat-title" style="--k:var(--ink)">Les deux dernières semaines <small>${recents.length} pari${recents.length>1?"s":""}</small></h2>
+    <div class="table-wrap"><table class="hist-table"><thead><tr><th class="l d">Date</th><th class="l">Pari</th><th>Cote</th><th>Mise</th><th class="l">Résultat</th><th>Gain</th></tr></thead><tbody>${recents.map(p=>{
+      const mise = budget*(num(p.mise_pct)||0)/100, gn = gainEuros(p);
+      return `<tr><td class="l n d">${esc(dateLongue(p.date))}</td><td class="l"><strong>${esc(p.pari)}</strong><br><span class="reel">${esc(p.match)} · ${esc(p.categorie)}<span class="d-mob"> · ${esc(dateLongue(p.date))}</span></span></td><td class="n">${esc(decimal(p.cote))}</td><td class="n">${mise.toLocaleString("fr-FR",{maximumFractionDigits:2})} €</td><td class="l"><span class="statut ${esc(p.statut)}">${lib[p.statut]||esc(p.statut)}</span>${p.resultat_reel?`<br><span class="reel">${esc(p.resultat_reel)}</span>`:""}</td><td class="n">${p.statut==="gagne"||p.statut==="perdu"?euros(gn):"–"}</td></tr>`;
+    }).join("")}</tbody></table></div>`;
+  }
   return h;
 }
+const largeurGraph = () => window.innerWidth < 600 ? 340 : 640;
+function graphBarres(fin){
+  const groupes = [];
+  for(const p of fin){ let x = groupes.find(g=>g.k===p.passage); if(!x){ x={k:p.passage,g:0,p:0}; groupes.push(x); } p.statut==="gagne" ? x.g++ : x.p++; }
+  groupes.sort((a,b)=>a.k.localeCompare(b.k));
+  const W=largeurGraph(), H=220, m={t:10,r:8,b:28,l:28}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const max = Math.max(1, ...groupes.map(x=>x.g+x.p));
+  const pas = Math.max(1, Math.ceil(max/4)), haut = pas*Math.ceil(max/pas);
+  const y = v => m.t + ih - v/haut*ih, bw = Math.min(46, iw/groupes.length*0.6);
+  let s = "";
+  for(let v=0; v<=haut; v+=pas) s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#EEEBE4"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  groupes.forEach((x,i)=>{
+    const cx = m.l + iw*(i+0.5)/groupes.length, x0 = cx-bw/2;
+    const yg = y(x.g), yp = y(x.g+x.p);
+    const tip = `Passage du ${dateLongue(x.k).toLowerCase()} : ${x.g} gagné${x.g>1?"s":""}, ${x.p} perdu${x.p>1?"s":""}`;
+    if(x.g) s += `<path d="M${x0},${y(0)} V${yg+(x.p?1:4)} ${x.p?"":`Q${x0},${yg} ${x0+4},${yg} H${x0+bw-4} Q${x0+bw},${yg} ${x0+bw},${yg+4}`} ${x.p?`H${x0+bw}`:""} V${y(0)} Z" fill="var(--safe)"/>`;
+    if(x.p) s += `<path d="M${x0},${yg-1} V${yp+4} Q${x0},${yp} ${x0+4},${yp} H${x0+bw-4} Q${x0+bw},${yp} ${x0+bw},${yp+4} V${yg-1} Z" fill="#E5484D"/>`;
+    s += `<rect x="${cx-iw/groupes.length/2}" y="${m.t}" width="${iw/groupes.length}" height="${ih}" fill="transparent" data-tip="${esc(tip)}"/>`;
+    s += `<text x="${cx}" y="${H-8}" text-anchor="middle">${esc(x.k.slice(8,10)+"/"+x.k.slice(5,7))}</text>`;
+  });
+  s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="#B9B5AB"/>`;
+  return `<div class="graph"><h3>Paris gagnés et perdus</h3><p class="sous">Par passage de l'agent</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Paris gagnés et perdus par passage">${s}</svg><div class="legende"><span><i style="background:var(--safe)"></i>Gagnés</span><span><i style="background:#E5484D"></i>Perdus</span></div><div class="bulle"></div></div>`;
+}
+function graphCourbe(fin){
+  let cumul = 0;
+  const pts = [{v:0, tip:"Départ"}].concat(fin.map(p=>{ const gn = gainEuros(p); cumul += gn; return {v:cumul, tip:`${dateLongue(p.date)} : ${p.pari} (cote ${decimal(p.cote)}) ${p.statut==="gagne"?"gagné":"perdu"}, ${euros(gn)}. Total : ${euros(cumul)}`}; }));
+  const W=largeurGraph(), H=220, m={t:12,r:12,b:22,l:52}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const vals = pts.map(p=>p.v), brut = (Math.max(0,...vals) - Math.min(0,...vals)) / 4 || 1;
+  const p10 = Math.pow(10, Math.floor(Math.log10(brut))), pas = [1,2,5,10].map(k=>k*p10).find(k=>k>=brut);
+  const lo = Math.floor(Math.min(0,...vals)/pas)*pas, hi = Math.ceil(Math.max(0,...vals)/pas)*pas || pas;
+  const y = v => m.t + (hi - v)/(hi - lo)*ih, x = i => m.l + (pts.length>1 ? i/(pts.length-1)*iw : iw/2);
+  let s = "";
+  for(let v=lo; v<=hi+pas/2; v+=pas){ s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#EEEBE4"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v).toLocaleString("fr-FR")} €</text>`; }
+  s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="#8E8A80" stroke-dasharray="4 4"/>`;
+  s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" points="${pts.map((p,i)=>`${x(i)},${y(p.v)}`).join(" ")}"/>`;
+  const dernier = pts[pts.length-1];
+  s += `<circle cx="${x(pts.length-1)}" cy="${y(dernier.v)}" r="5" fill="var(--ink)" stroke="#fff" stroke-width="2"/>`;
+  const zone = iw/Math.max(1,pts.length-1);
+  pts.forEach((p,i)=>{ s += `<rect x="${x(i)-zone/2}" y="${m.t}" width="${zone}" height="${ih}" fill="transparent" data-tip="${esc(p.tip)}" data-cx="${x(i)}" data-cy="${y(p.v)}"/>`; });
+  s += `<circle class="curseur" r="5" fill="var(--ink)" stroke="#fff" stroke-width="2" style="display:none"/>`;
+  return `<div class="graph"><h3>Évolution du solde (€)</h3><p class="sous">Gain ou perte cumulé, pari après pari, avec un budget de ${budget.toLocaleString("fr-FR")} €. La ligne pointillée marque 0 €.</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution du solde cumulé en euros">${s}</svg><div class="bulle"></div></div>`;
+}
+let largeurPrec = largeurGraph();
+window.addEventListener("resize", ()=>{ const l = largeurGraph(); if(l!==largeurPrec){ largeurPrec = l; if(onglet==="paris") draw(); } });
+// Bulles d'aide au survol des graphiques
+document.addEventListener("pointermove", e=>{
+  document.querySelectorAll(".graph .bulle").forEach(b=>b.style.opacity=0);
+  document.querySelectorAll(".graph .curseur").forEach(c=>c.style.display="none");
+  const r = e.target.closest && e.target.closest("[data-tip]"); if(!r) return;
+  const g = r.closest(".graph"), b = g.querySelector(".bulle"), box = g.getBoundingClientRect();
+  b.textContent = r.dataset.tip; b.style.opacity = 1;
+  const x = Math.min(e.clientX - box.left + 12, box.width - 250);
+  b.style.left = Math.max(8, x) + "px"; b.style.top = (e.clientY - box.top - 10) + "px";
+  const c = g.querySelector(".curseur"); if(c && r.dataset.cx){ c.setAttribute("cx", r.dataset.cx); c.setAttribute("cy", r.dataset.cy); c.style.display = ""; }
+});
 
 const RENDER = {une:renderUne, scores:renderScores, classements:renderClassements, calendrier:renderCalendrier, stats:renderStats, joueurs:renderJoueurs, paris:renderParis};
 let onglet = "une";
@@ -485,7 +603,7 @@ function setOnglet(t){
   // Onglets masqués quand ils n'ont rien à montrer (le site n'affiche jamais de trou)
   const masquer = t => { const b=document.querySelector(`.tab[data-tab="${t}"]`); if(b) b.hidden = true; delete RENDER[t]; };
   if(!DATA.buteurs.length && !(DATA.passeurs||[]).length) masquer("joueurs");
-  if(!(DATA.paris||[]).length) masquer("paris");
+  if(!(DATA.paris||[]).length && !(DATA.historique||[]).length) masquer("paris");
   const h = location.hash.slice(1);
   setOnglet(RENDER[h] ? h : "une");
 })();
