@@ -155,6 +155,11 @@ tr.z-rel td.rk{border-left-color:var(--red)}
 .bet .analyse{font-size:15px;margin:0}
 .bet .sources{margin-top:0}
 .vue-paris{display:flex;gap:8px;margin:18px 0 0}
+.filtres-hist{display:flex;flex-wrap:wrap;gap:4px 24px}
+.recap{margin-top:10px}
+.recap table{min-width:0}
+.recap td{font-weight:700;vertical-align:top}
+.recap td small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
 .hist-tete{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;margin:18px 0 6px}
 .solde{font-family:var(--display);font-weight:400;font-size:clamp(40px,6vw,64px);line-height:1}
 .solde-txt{font-size:15px;color:var(--muted);margin:4px 0 0;max-width:46ch}
@@ -470,6 +475,11 @@ try{ const b = Number(localStorage.getItem("fpdv-budget")); if(b>0) budget = b; 
 const euros = v => `${v>0?"+":v<0?"−":""}${Math.abs(v).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})} €`;
 const PREVENTION = `<div class="prevention"><strong>Jouer comporte des risques : endettement, isolement, dépendance. Pour être aidé, appelez le 09 74 75 13 13 (appel non surtaxé).</strong>Interdit aux moins de 18 ans. Aucun pari n'est gagné d'avance : ces probabilités sont des estimations, pas des certitudes.</div>`;
 function setVueParis(v){ vueParis = v; draw(); }
+let periodeHist = "tout", sportHist = "tout";
+function setHist(k, v){ if(k==="periode") periodeHist = v; else sportHist = v; draw(); }
+const ilYa7 = () => new Date(Date.now() - 7*864e5).toISOString().slice(0,10);
+const dansPeriode = (p, per) => per==="tout" || (p.date||"") >= ilYa7();
+const dansSport = (p, sp) => sp==="tout" || (p.sport||"foot") === sp;
 function setBudget(v){ const n = Number(String(v).replace(",",".")); if(n>0){ budget = n; try{ localStorage.setItem("fpdv-budget", n); }catch(e){} draw(); } }
 function gainEuros(p){
   const mise = budget * (num(p.mise_pct)||0) / 100;
@@ -490,16 +500,29 @@ function renderParis(){
   }
   return h + PREVENTION;
 }
-function renderHistorique(histo){
-  const fin = histo.filter(p=>p.statut==="gagne"||p.statut==="perdu").sort((a,b)=>(a.date+(a.heure_paris||"")+a.id).localeCompare(b.date+(b.heure_paris||"")+b.id));
-  const total = fin.reduce((s,p)=>s+gainEuros(p),0);
+function renderHistorique(histoBrut){
+  const termines = l => l.filter(p=>p.statut==="gagne"||p.statut==="perdu");
+  const solde = l => termines(l).reduce((s,p)=>s+gainEuros(p),0);
+  const histo = histoBrut.filter(p=>dansSport(p, sportHist));
+  const fin = termines(histo.filter(p=>dansPeriode(p, periodeHist))).sort((a,b)=>(a.date+(a.heure_paris||"")+a.id).localeCompare(b.date+(b.heure_paris||"")+b.id));
+  const total = solde(fin);
   const g = fin.filter(p=>p.statut==="gagne").length;
-  let h = `<div class="hist-tete"><div><div class="solde">${euros(total)}</div><p class="solde-txt">Si vous aviez misé à chaque fois la somme conseillée par l'agent, avec un budget de ${budget.toLocaleString("fr-FR")} € (mises calculées sur ce budget de départ). ${g} pari${g>1?"s":""} gagné${g>1?"s":""} sur ${fin.length}.</p></div>
+  const puce = (k, v, lib, actif) => `<button class="chip" aria-pressed="${actif===v}" onclick="setHist('${k}','${v}')">${lib}</button>`;
+  const libPer = periodeHist==="semaine" ? "sur les 7 derniers jours" : "depuis le début";
+  const libSp = {tout:"", foot:" (foot uniquement)", mma:" (MMA uniquement)"}[sportHist];
+  let h = `<div class="filtres-hist"><div class="vue-paris">${puce("periode","semaine","Dernière semaine",periodeHist)}${puce("periode","tout","Depuis le début",periodeHist)}</div>
+    <div class="vue-paris">${puce("sport","tout","Foot et MMA",sportHist)}${puce("sport","foot","Foot",sportHist)}${puce("sport","mma","MMA",sportHist)}</div></div>`;
+  h += `<div class="hist-tete"><div><div class="solde">${euros(total)}</div><p class="solde-txt">Solde ${libPer}${libSp}, si vous aviez misé à chaque fois la somme conseillée par l'agent avec un budget de ${budget.toLocaleString("fr-FR")} € (mises calculées sur ce budget de départ). ${g} pari${g>1?"s":""} gagné${g>1?"s":""} sur ${fin.length}.</p></div>
     <div class="budget"><label for="budget">Votre budget (€)</label><input id="budget" type="number" min="1" step="10" value="${budget}" onchange="setBudget(this.value)"></div></div>`;
+  // Récapitulatif des 6 soldes (période × sport)
+  const cell = (per, sp) => { const l = termines(histoBrut.filter(p=>dansPeriode(p,per) && dansSport(p,sp))); return l.length ? `${euros(solde(l))}<small>${l.filter(p=>p.statut==="gagne").length} / ${l.length} gagnés</small>` : `–<small>aucun pari</small>`; };
+  h += `<div class="table-wrap recap"><table><thead><tr><th class="l">Solde</th><th>Foot et MMA</th><th>Foot</th><th>MMA</th></tr></thead><tbody>
+    <tr><td class="l">Dernière semaine</td><td>${cell("semaine","tout")}</td><td>${cell("semaine","foot")}</td><td>${cell("semaine","mma")}</td></tr>
+    <tr><td class="l">Depuis le début</td><td>${cell("tout","tout")}</td><td>${cell("tout","foot")}</td><td>${cell("tout","mma")}</td></tr></tbody></table></div>`;
   if(fin.length){
     h += graphBarres(fin) + graphCourbe(fin);
   } else {
-    h += vide("Aucun pari terminé pour l'instant sur cette sélection.");
+    h += `<div class="empty"><p>Aucun pari terminé sur cette sélection pour l'instant.</p></div>`;
   }
   // Historique des 14 derniers jours
   const limite = new Date(Date.now() - 14*864e5).toISOString().slice(0,10);
