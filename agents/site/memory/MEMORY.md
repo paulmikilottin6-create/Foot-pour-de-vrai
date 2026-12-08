@@ -22,5 +22,10 @@ Fichier écrit et tenu à jour par l'agent lui-même. Il contient seulement les 
 - 2026-12-05 (15 h 55) : sources d'article non consultées ; enjeu du calendrier. Traités (vérifié à 18 h 25).
 - 2026-12-05 (18 h 25) : note méta dans le grand article ; tri PL J14 dans Scores. À vérifier au prochain passage.
 
+## Mode « paris seulement »
+- `generer.py ... --paris-seulement` : seuls Paris et Historique_paris sont lus ; un seul onglet visible. Premier usage le 2026-12-08 (13 paris, 69 Ko).
+- Dans ce mode, ne pas prendre `Sources!D2` comme date si elle est ancienne : prendre l'heure du dernier commit `paris: passage` (fait le 2026-12-08).
+
 ## Retours envoyés à l'agent Paris
-- 2026-12-05 (18 h 25) : `competition` des combinés multi-compétitions ; élision des libellés « Victoire de ». À vérifier au prochain passage.
+- 2026-12-05 (18 h 25) : `competition` des combinés ; élision « Victoire de ». Traités (vérifiés le 2026-12-08).
+- 2026-12-08 : paris déconseillés (mise 0) écrits en `en_attente` dans l'onglet Paris, affichés comme des paris ordinaires. À vérifier au prochain passage.

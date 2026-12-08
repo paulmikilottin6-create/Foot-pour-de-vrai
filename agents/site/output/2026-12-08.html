@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foot pour de vrai</title>
+<meta name="description" content="Scores, classements, calendrier et articles des cinq grands championnats et de la Ligue des champions, mis à jour deux fois par semaine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0E0E10; --paper:#F6F4EF; --red:#FF3B2F; --green:#1DB954;
+  --line:#DCD8CE; --muted:#6B6860; --card:#FFFFFF;
+  --L1:#1F3A93; --PL:#5B2A86; --LIGA:#E8590C; --SA:#0B7A75; --BL:#C1121F; --LDC:#0A2463; --MMA:#7A1F3D;
+  --safe:#1D8F4E; --fun:#E07A00; --hyperfun:#C2185B;
+  --display:'Anton', 'Impact', sans-serif; --text:'Inter', system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* Bandeau */
+.mast{background:var(--ink);color:var(--paper);padding:28px 0 18px;border-bottom:6px solid var(--red)}
+.mast .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{font-family:var(--display);font-size:clamp(44px,8vw,92px);line-height:.88;text-transform:uppercase;letter-spacing:.005em;margin:0}
+.logo span{display:block;color:var(--red)}
+.maj{font-size:14px;color:#BDB9AF;margin:0 0 6px}
+
+/* Navigation */
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--ink);border-bottom:1px solid #2A2A2E}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs .wrap::-webkit-scrollbar{display:none}
+nav.tabs{--fade:0}
+nav.tabs::after{content:"";position:absolute;right:0;top:0;bottom:1px;width:48px;pointer-events:none;background:linear-gradient(to right,rgba(14,14,16,0),var(--ink));opacity:var(--fade);transition:opacity .2s}
+.tab{appearance:none;border:0;background:none;color:#BDB9AF;font:600 15px/1 var(--text);padding:16px 14px 14px;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
+.tab:hover{color:var(--paper)}
+.tab[hidden]{display:none}
+.tab[aria-selected="true"]{color:var(--paper);border-bottom-color:var(--red)}
+
+/* Filtre */
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:18px 0 4px}
+.chip{appearance:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px/1 var(--text);padding:9px 14px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+
+main{padding:10px 0 60px}
+.panel[hidden]{display:none}
+h2.sec{font-family:var(--display);font-weight:400;font-size:clamp(30px,4vw,44px);line-height:1;text-transform:uppercase;margin:34px 0 14px}
+.comp-title{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:400;font-size:28px;text-transform:uppercase;margin:34px 0 12px;line-height:1}
+.comp-title .bar{width:8px;height:28px;border-radius:2px}
+h3.journee{font-size:18px;font-weight:800;margin:22px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+
+/* À la une */
+.hero{background:var(--ink);color:var(--paper);margin-top:18px;border-radius:4px;overflow:hidden;display:grid;grid-template-columns:1fr}
+.hero-head{padding:clamp(24px,5vw,56px) clamp(20px,5vw,56px) 28px;position:relative}
+.hero-head::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--hero-c,var(--red))}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#BDB9AF;margin:0 0 14px}
+.hero h1{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(36px,5.4vw,74px);line-height:.95;margin:0 0 22px;max-width:20ch}
+.hero .chapo{font-size:clamp(18px,2vw,22px);font-weight:600;line-height:1.45;max-width:60ch;margin:0;color:#EDEAE2}
+.hero-body{background:var(--paper);color:var(--ink);padding:clamp(22px,4vw,48px) clamp(20px,5vw,56px);display:grid;grid-template-columns:minmax(0,68ch) minmax(0,1fr);gap:48px}
+.article p{margin:0 0 1.1em;font-size:17px;line-height:1.7}
+.article h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:26px;line-height:1.05;margin:1.6em 0 .6em}
+.article h3:first-child{margin-top:0}
+.sources{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:20px}
+.sources a{color:var(--muted);word-break:break-all}
+.side h4{font-size:15px;margin:0 0 12px}
+.brief{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,var(--ink));border-radius:4px;padding:18px 18px 14px;margin-bottom:16px}
+.brief h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:24px;line-height:1.02;margin:6px 0 10px}
+.brief p{margin:0 0 10px;font-size:15px}
+.brief .sources{margin-top:8px;padding-top:8px}
+.mini{font-size:13px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:8px}
+.briefs-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:18px}
+
+/* Scores */
+.day{font-size:14px;font-weight:700;color:var(--muted);margin:18px 0 6px}
+.match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px 16px;margin-bottom:6px}
+.match .h{text-align:right;font-weight:600}
+.match .a{font-weight:600}
+.match .win{font-weight:800}
+.match .lose{color:var(--muted);font-weight:500}
+.score{font-family:var(--display);font-size:28px;line-height:1;background:var(--ink);color:var(--paper);padding:6px 12px 4px;border-radius:3px;min-width:76px;text-align:center;letter-spacing:.04em}
+.plus{appearance:none;background:none;border:0;padding:8px 0;margin-top:4px;font:700 14px/1.3 var(--text);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.plus:hover{color:var(--red)}
+.match.avenir{border-style:dashed}
+.match.avenir .score{background:transparent;color:var(--ink);border:2px solid var(--ink);font-size:22px;padding:5px 10px 3px}
+.buts{grid-column:1/-1;font-size:13px;color:var(--muted);text-align:center;margin-top:-2px}
+
+/* Classements */
+.table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:420px}
+th,td{padding:9px 10px;text-align:right;white-space:nowrap}
+th{font-size:13px;font-weight:700;color:var(--muted);border-bottom:2px solid var(--ink);position:sticky;top:0;background:var(--card)}
+td{border-bottom:1px solid #EEEBE4}
+th.l,td.l{text-align:left}
+td.rk{font-weight:800;width:44px;text-align:center;border-left:5px solid transparent}
+td.team{font-weight:600;text-align:left;width:100%}
+td.pts{font-weight:800}
+tr.z-ldc td.rk{border-left-color:var(--green)}
+tr.z-eur td.rk{border-left-color:#7FC8F8}
+tr.z-bar td.rk{border-left-color:#F2B134}
+tr.z-rel td.rk{border-left-color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);margin:10px 2px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.form{display:inline-flex;gap:3px}
+.form b{width:20px;height:20px;border-radius:3px;display:inline-grid;place-items:center;font-size:11px;color:#fff}
+.form .V{background:var(--green)} .form .N{background:#9A968C} .form .D{background:var(--red)}
+
+/* Calendrier */
+.fixture{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px 16px;margin-bottom:6px}
+.fixture .hr{font-family:var(--display);font-size:24px;line-height:1}
+.fixture .teams{font-weight:600;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fixture .vs{color:var(--muted);font-weight:500}
+.enjeu{display:inline-block;font-size:12px;font-weight:700;background:#FFE7E5;color:#B3261E;border-radius:999px;padding:3px 10px}
+.enjeu.lead{background:var(--ink);color:var(--paper)}
+
+/* Statistiques */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:4px;padding:16px}
+.stat .k{font-size:14px;color:var(--muted);font-weight:600;margin:0 0 6px}
+.stat .v{font-family:var(--display);font-size:38px;line-height:1;margin:0 0 6px}
+.stat .w{font-weight:600;margin:0;font-size:15px}
+
+/* Buteurs et passeurs */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.duo h3{font-size:15px;font-weight:800;margin:0 0 8px}
+.duo table{min-width:0}
+
+/* Paris de la semaine */
+.intro{max-width:70ch;color:var(--muted);margin:18px 0 0;font-size:15px}
+.bilan{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+.bilan div{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:10px 14px;font-size:14px}
+.bilan b{font-family:var(--display);font-weight:400;font-size:22px;display:block;line-height:1.1}
+.cat-title{display:flex;align-items:baseline;gap:12px;font-family:var(--display);font-weight:400;font-size:30px;text-transform:uppercase;margin:30px 0 4px;line-height:1}
+.cat-title small{font-family:var(--text);font-size:14px;font-weight:600;text-transform:none;color:var(--muted)}
+.cat-title::before{content:"";width:12px;height:28px;border-radius:2px;background:var(--k);align-self:center}
+.bets{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-top:10px}
+.bet{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--k);border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.bet .quand{font-size:13px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bet .affiche{font-weight:700;margin:0}
+.bet .pari{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:24px;line-height:1.05;margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:4px}
+.chiffres div{padding:8px 10px;border-left:1px solid var(--line)}
+.chiffres div:first-child{border-left:0}
+.chiffres span{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.chiffres b{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1}
+.chiffres small{display:block;font-size:12px;color:var(--muted)}
+.chiffres .risque{display:inline-block;font:700 13px/1 var(--text);padding:6px 10px;border-radius:999px;margin-top:6px;color:#fff;text-transform:capitalize}
+.chiffres .risque.faible{background:var(--safe)} .chiffres .risque.moyen{background:var(--fun)} .chiffres .risque.eleve{background:var(--hyperfun)}
+.bet .plus-info{font-size:13px;color:var(--muted);margin:0}
+.bet .da{font-size:14px;margin:0;line-height:1.45}
+.bet .analyse{font-size:15px;margin:0}
+.bet .sources{margin-top:0}
+.vue-paris{display:flex;gap:8px;margin:18px 0 0}
+.filtres-hist{display:flex;flex-wrap:wrap;gap:4px 24px}
+.recap{margin-top:10px}
+.recap table{min-width:0}
+.recap td{font-weight:700;vertical-align:top}
+.recap td small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.hist-tete{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;margin:18px 0 6px}
+.solde{font-family:var(--display);font-weight:400;font-size:clamp(40px,6vw,64px);line-height:1}
+.solde-txt{font-size:15px;color:var(--muted);margin:4px 0 0;max-width:46ch}
+.budget label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.budget input{font:700 18px/1 var(--text);width:120px;padding:8px 10px;border:1.5px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
+.graph{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px 10px;margin-top:14px;position:relative}
+.graph h3{font-size:15px;font-weight:800;margin:0 0 2px}
+.graph .sous{font-size:13px;color:var(--muted);margin:0 0 8px}
+.graph svg{display:block;width:100%;height:auto;overflow:visible}
+.graph svg text{font:500 10px var(--text);fill:var(--muted)}
+.legende{display:flex;gap:16px;font-size:13px;color:var(--ink);margin:6px 0 0}
+.legende i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bulle{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:13px;line-height:1.35;padding:7px 9px;border-radius:4px;max-width:240px;opacity:0;transition:opacity .1s;z-index:5}
+.statut{display:inline-block;font:700 12px/1 var(--text);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.statut.gagne{background:#DDF3E5;color:#11603A} .statut.perdu{background:#FDE2E1;color:#A3201A} .statut.annule,.statut.en_attente{background:#ECEAE4;color:#55524B}
+.hist-table td{white-space:normal;vertical-align:top}
+.hist-table td.n{white-space:nowrap}
+.hist-table .reel{font-size:13px;color:var(--muted)}
+.d-mob{display:none}
+@media (max-width:600px){
+  .hist-table{min-width:0;font-size:14px}
+  .hist-table .d{display:none}
+  .d-mob{display:inline}
+  .hist-table th,.hist-table td{padding:8px 5px}
+}
+.prevention{margin-top:28px;border:2px solid var(--ink);border-radius:4px;padding:14px 16px;font-size:14px;background:var(--card)}
+.prevention strong{display:block;margin-bottom:4px}
+
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:4px;padding:28px;text-align:center;color:var(--muted);margin-top:18px}
+.empty button{margin-top:10px}
+footer{background:var(--ink);color:#BDB9AF;font-size:13px;padding:26px 0}
+footer p{margin:0}
+
+@media (max-width:860px){
+  .hero-body{grid-template-columns:1fr;gap:28px}
+  .duo{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .match{grid-template-columns:1fr auto 1fr;gap:8px;padding:10px}
+  .match .h,.match .a{font-size:14px}
+  .score{font-size:22px;min-width:60px;padding:5px 8px 3px}
+  th,td{padding:8px 6px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .hero h1{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <p class="logo">Foot pour<span>de vrai</span></p>
+    <p class="maj" id="maj"></p>
+  </div>
+</header>
+<nav class="tabs" aria-label="Rubriques">
+  <div class="wrap" role="tablist">
+    <button class="tab" role="tab" data-tab="une" aria-selected="true">À la une</button>
+    <button class="tab" role="tab" data-tab="scores" aria-selected="false">Scores</button>
+    <button class="tab" role="tab" data-tab="classements" aria-selected="false">Classements</button>
+    <button class="tab" role="tab" data-tab="calendrier" aria-selected="false">Calendrier</button>
+    <button class="tab" role="tab" data-tab="stats" aria-selected="false">Statistiques</button>
+    <button class="tab" role="tab" data-tab="joueurs" aria-selected="false">Buteurs et passeurs</button>
+    <button class="tab" role="tab" data-tab="paris" aria-selected="false">Paris de la semaine</button>
+  </div>
+</nav>
+<main class="wrap">
+  <div class="filters" id="filters" aria-label="Filtrer par compétition"></div>
+  <section class="panel" id="p-une"></section>
+  <section class="panel" id="p-scores" hidden></section>
+  <section class="panel" id="p-classements" hidden></section>
+  <section class="panel" id="p-calendrier" hidden></section>
+  <section class="panel" id="p-stats" hidden></section>
+  <section class="panel" id="p-joueurs" hidden></section>
+  <section class="panel" id="p-paris" hidden></section>
+</main>
+<footer><div class="wrap"><p>Foot pour de vrai suit la Ligue 1, la Premier League, la Liga, la Serie A, la Bundesliga et la Ligue des champions. Mis à jour le mardi et le samedi. Chaque article renvoie vers ses sources.</p></div></footer>
+
+<script>
+/* ===== DONNÉES : bloc remplacé à chaque passage par l'agent Site (generer.py) ===== */
+const DATA = {"maj":"2026-12-08 19:39","scores":[],"classements":[],"buteurs":[],"passeurs":[],"paris":[{"id":"2026-12-08-01","passage":"2026-12-08","categorie":"safe","sport":"foot","competition":"LDC","evenement":"","match":"Borussia Dortmund - Inter","date":"2026-12-09","heure_paris":"21:00","type":"resultat","pari":"Moins de 3,5 buts","cote":"1.72","bookmaker":"Betclic","proba_book":"55","proba_agent":"60","value":"3","risque":"faible","mise_pct":"1.02","analyse":"Dortmund (6 buts encaissés) et l'Inter (6) font partie des meilleures défenses de la phase de ligue. Risque : un but tôt peut ouvrir le match.","sources":"https://mediapronos.com/pronostic-borussia-dortmund-inter-compo-probable-09-12/","statut":"en_attente","resultat_reel":""},{"id":"2026-12-08-02","passage":"2026-12-08","categorie":"safe","sport":"foot","competition":"LDC","evenement":"","match":"LASK - Fenerbahçe","date":"2026-12-09","heure_paris":"21:00","type":"resultat","pari":"Plus de 2,5 buts","cote":"1.46","bookmaker":"Winamax","proba_book":"65","proba_agent":"70","value":"2","risque":"faible","mise_pct":"0.86","analyse":"Les deux équipes ont des matchs prolifiques en C1 (20 et 18 buts au total en 5 matchs). Risque : l'enjeu peut rendre le match fermé.","sources":"https://mediapronos.com/pronostic-lask-fenerbahce-compo-probable-09-12/","statut":"en_attente","resultat_reel":""},{"id":"2026-12-08-03","passage":"2026-12-08","categorie":"fun","sport":"foot","competition":"LDC","evenement":"","match":"Real Betis - Côme","date":"2026-12-09","heure_paris":"18:45","type":"resultat","pari":"Victoire de Côme","cote":"2.35","bookmaker":"Unibet","proba_book":"38","proba_agent":"43","value":"2","risque":"moyen","mise_pct":"0.3","analyse":"Côme a marqué 20 buts en 5 matchs, dont 6 de Douvikas. Risque : Kean est absent et le Betis est solide à domicile.","sources":"https://www.unibet.fr/paris-football/coupes-d-europe/ligue-des-champions/3381212/betis-seville-vs-como-1907?refresh=1","statut":"en_attente","resultat_reel":""},{"id":"2026-12-08-04","passage":"2026-12-08","categorie":"fun","sport":"foot","competition":"LDC","evenement":"","match":"Slovan Bratislava - Shakhtar Donetsk","date":"2026-12-09","heure_paris":"18:45","type":"resultat","pari":"Moins de 2,5 buts","cote":"2.15","bookmaker":"Unibet","proba_book":"42","proba_agent":"47","value":"1","risque":"moyen","mise_pct":"0.25","analyse":"Le Slovan n'a marqué qu'un but en 5 matchs de C1 et le Shakhtar à peine 0,8 par match. Risque : le Slovan a encaissé 19 buts, et un Shakhtar efficace suffit à dépasser 2 buts.","sources":"https://www.unibet.fr/paris-football/coupes-d-europe/ligue-des-champions/3381211/slo-bratislava-vs-shakht-donetsk?refresh=1","statut":"en_attente","resultat_reel":""},{"id":"2026-12-08-05","passage":"2026-12-08","categorie":"fun","sport":"foot","competition":"LDC","evenement":"","match":"VfB Stuttgart - Lille OSC","date":"2026-12-09","heure_paris":"21:00","type":"buteur","pari":"Ermedin Demirović buteur","cote":"2.35","bookmaker":"Unibet","proba_book":"38","proba_agent":"43","value":"1","risque":"moyen","mise_pct":"0.25","analyse":"Demirović a marqué 4 buts en 5 matchs de C1, face à un Lille qui en a encaissé 11. Risque : Stuttgart vient de subir une lourde défaite.","sources":"https://www.unibet.fr/paris-football/coupes-d-europe/ligue-des-champions/3381225/stuttgart-vs-lille?refresh=1","statut":"en_attente","resultat_reel":""},{"id":"2026-12-08-06","passage":"2026-12-08","categorie":"fun","sport":"foot","competition":"SA","evenement":"","match":"Udinese - Frosinone","date":"2026-12-11","heure_paris":"20:45","type":"resultat","pari":"Victoire de Frosinone","cote":"2.02","bookmaker":"Betclic","proba_book":"45","proba_agent":"50","value":"1","risque":"moyen","mise_pct":"0.25","analyse":"Frosinone, 6e, a la 5e attaque de Serie A (28 buts) face à une Udinese 17e. Risque : Frosinone voyage moins bien.","sources":"https://www.compare-bet.fr/cotes/serie-a.html","statut":"en_attente","resultat_reel":""},{"id":"2026-12-08-07","passage":"2026-12-08","categorie":"hyperfun","sport":"foot","competition":"LDC","evenement":"","match":"AS Roma - Sporting CP","date":"2026-12-08","heure_paris":"21:00","type":"resultat","pari":"Victoire de Sporting CP","cote":"5.75","bookmaker":"Betclic","proba_book":"17","proba_agent":"19","value":"8","risque":"élevé","mise_pct":"0.4","analyse":"Le Sporting (10 points, 6 buts encaissés en C1) affronte une Roma privée de Pellegrini, Wesley et Rensch. Risque : la Roma a la meilleure attaque de Serie A, et ce pari perd bien plus souvent qu'il ne gagne.","sources":"https://www.ruedesjoueurs.com/pronostic/roma-sporting-cp-6106275.html","statut":"en_attente","resultat_reel":""},{"id":"2026-12-08-08","passage":"2026-12-08","categorie":"fun","sport":"foot","competition":"LDC","evenement":"","match":"Manchester United - RB Leipzig","date":"2026-12-08","heure_paris":"21:00","type":"resultat","pari":"Victoire de Manchester United","cote":"1.90","bookmaker":"Unibet","proba_book":"47","proba_agent":"52","value":"0","risque":"moyen","mise_pct":"0","analyse":"PARI DÉCONSEILLÉ (value nulle, environ -0,1 %) : la cote de 1,90 paie exactement le risque estimé (52 %). Aucun avantage sur le bookmaker. United, 20e de Premier League, joue sans Šeško, Ugarte, Mainoo, ni Tielemans (suspendu).","sources":"https://www.unibet.fr/paris-football/coupes-d-europe/ligue-des-champions/3380923/man-united-vs-rb-leipzig?refresh=1","statut":"en_attente","resultat_reel":""},{"id":"2026-12-08-09","passage":"2026-12-08","categorie":"fun","sport":"foot","competition":"LDC","evenement":"","match":"FC Barcelone - Manchester City","date":"2026-12-08","heure_paris":"21:00","type":"resultat","pari":"Victoire de FC Barcelone","cote":"2.00","bookmaker":"Unibet","proba_book":"48","proba_agent":"48","value":"-3","risque":"moyen","mise_pct":"0","analyse":"PARI DÉCONSEILLÉ (value de -3 %) : le modèle donne le Barça à 63 %, mais il ignore les blessures de Lamine Yamal, Pedri et De Jong. Une fois ces absences prises en compte, on retombe à 48 %, comme le bookmaker : la cote de 2,00 est trop basse.","sources":"https://www.unibet.fr/paris-football/coupes-d-europe/ligue-des-champions/3380925/fc-barcelone-vs-man-city?refresh=1","statut":"en_attente","resultat_reel":""},{"id":"2026-12-08-10","passage":"2026-12-08","categorie":"safe","sport":"foot","competition":"LDC","evenement":"","match":"Bayern Munich - Slavia Prague","date":"2026-12-08","heure_paris":"21:00","type":"resultat","pari":"Les deux équipes marquent","cote":"1.70","bookmaker":"Unibet","proba_book":"53","proba_agent":"57","value":"-3","risque":"faible","mise_pct":"0","analyse":"PARI DÉCONSEILLÉ (value de -3 %) : le Bayern joue sans Neuer, mais le Slavia ne marque qu'un but par match en C1. À 57 %, la cote de 1,70 ne paie pas assez. La victoire du Bayern (1,12) rapporte trop peu pour être jouable.","sources":"https://www.unibet.fr/paris-football/coupes-d-europe/ligue-des-champions/3380926/bayern-munich-vs-slavia-prague?refresh=1","statut":"en_attente","resultat_reel":""},{"id":"2026-12-08-11","passage":"2026-12-08","categorie":"fun","sport":"foot","competition":"LDC","evenement":"","match":"Aston Villa - Paris Saint-Germain","date":"2026-12-08","heure_paris":"21:00","type":"resultat","pari":"Victoire d'Aston Villa","cote":"3.85","bookmaker":"Unibet","proba_book":"25","proba_agent":"26","value":"-1","risque":"moyen","mise_pct":"0","analyse":"PARI DÉCONSEILLÉ (value de -1 %) : c'est le moins mauvais pari de ce match. La victoire du PSG (1,91) ressort à -4,5 %, car les absences de Doué et Kvaratskhelia sont déjà dans la cote. Villa est outsider, et nos 7 paris sur des outsiders ont tous perdu le 6-7/12.","sources":"https://www.unibet.fr/paris-football/coupes-d-europe/ligue-des-champions/3380920/aston-villa-vs-paris-sg?refresh=1","statut":"en_attente","resultat_reel":""},{"id":"2026-12-08-12","passage":"2026-12-08","categorie":"fun","sport":"foot","competition":"LDC","evenement":"","match":"Naples - Club Bruges","date":"2026-12-08","heure_paris":"21:00","type":"resultat","pari":"Victoire de Club Bruges","cote":"3.78","bookmaker":"Betclic","proba_book":"24","proba_agent":"26","value":"-2","risque":"moyen","mise_pct":"0","analyse":"PARI DÉCONSEILLÉ (value de -2 %) : le modèle croit en Bruges (45 %), mais Naples joue sa qualification à domicile. Le bookmaker voit juste à 24 %. La victoire de Naples (1,70) est encore plus mauvaise : -18 %.","sources":"https://mediapronos.com/pronostic-ssc-napoli-club-brugge-kv-compo-probable-08-12/","statut":"en_attente","resultat_reel":""},{"id":"2026-12-08-13","passage":"2026-12-08","categorie":"fun","sport":"foot","competition":"LDC","evenement":"","match":"AEK Athènes - Galatasaray","date":"2026-12-08","heure_paris":"21:00","type":"resultat","pari":"Victoire de Galatasaray","cote":"2.50","bookmaker":"Betclic","proba_book":"36","proba_agent":"37","value":"-7","risque":"moyen","mise_pct":"0","analyse":"PARI DÉCONSEILLÉ (value de -7 %) : Galatasaray reste sur 3 victoires en C1, mais Osimhen et Leão sont blessés. Le modèle l'ignore, le bookmaker non : à 37 %, une cote de 2,50 ne suffit pas. L'AEK (-25 %) et le nul (-16 %) sont pires.","sources":"https://mediapronos.com/pronostic-aek-athens-galatasaray-compo-probable-08-12/","statut":"en_attente","resultat_reel":""}],"historique":[{"id":"2026-12-05-01","passage":"2026-12-05","categorie":"safe","sport":"foot","competition":"SA","evenement":"","match":"Lazio - Atalanta","date":"2026-12-06","heure_paris":"15:00","type":"resultat","pari":"Victoire de Lazio","cote":"1.92","bookmaker":"Betclic","proba_book":"48","proba_agent":"62","value":"19","risque":"faible","mise_pct":"3","analyse":"La Lazio, invaincue (11 V, 2 N), reçoit une Atalanta qui encaisse près de 2 buts par match et privée de Carnesecchi, Hien et Kossounou. Risque : une Atalanta efficace devant (23 buts marqués).","sources":"https://mediapronos.com/pronostic-lazio-atalanta-compo-probable-06-12/","statut":"perdu","resultat_reel":"2-2, Kessié 21' (sp), Krstović 27' pour l'Atalanta ; Floriani Mussolini 35', Zaccagni 46' (passe de Noslin) pour la Lazio ; Dele-Bashiru (Lazio) exclu 74'"},{"id":"2026-12-05-02","passage":"2026-12-05","categorie":"safe","sport":"foot","competition":"PL","evenement":"","match":"Tottenham - Arsenal","date":"2026-12-06","heure_paris":"17:30","type":"resultat","pari":"Moins de 2,5 buts","cote":"1.78","bookmaker":"PMU","proba_book":"53","proba_agent":"62","value":"10","risque":"faible","mise_pct":"3","analyse":"Deux défenses parmi les plus solides du championnat (12 et 10 buts encaissés en 13 matchs) et un Arsenal privé de Saka. Risque : un derby ouvert peut basculer sur un but tôt dans le match.","sources":"https://mediapronos.com/pronostic-tottenham-hotspur-arsenal-compo-probable-06-12/","statut":"gagne","resultat_reel":"1-1, Kudus 37' (passe de Robertson) ; Gabriel 74' (coup franc de Rice)"},{"id":"2026-12-05-03","passage":"2026-12-05","categorie":"safe","sport":"foot","competition":"PL","evenement":"","match":"Tottenham - Arsenal","date":"2026-12-06","heure_paris":"17:30","type":"resultat","pari":"Au moins une équipe ne marque pas","cote":"1.88","bookmaker":"Betclic","proba_book":"50","proba_agent":"56","value":"6","risque":"faible","mise_pct":"1.66","analyse":"Arsenal n'encaisse que 0,8 but par match et Tottenham 0,9 : une des deux équipes peut rester muette. Risque : les derbys du nord de Londres sont souvent animés.","sources":"https://www.goal.com/fr/parier-en-ligne/pronostics/pronostic-tottenham-hotspur-arsenal-premier-league-06-decembre/A%3Ablt552b382493c0956d","statut":"perdu","resultat_reel":"1-1, Kudus 37' (passe de Robertson) ; Gabriel 74' (coup franc de Rice)"},{"id":"2026-12-05-04","passage":"2026-12-05","categorie":"safe","sport":"foot","competition":"PL","evenement":"","match":"Everton - Fulham","date":"2026-12-06","heure_paris":"15:00","type":"resultat","pari":"Moins de 2,5 buts","cote":"1.77","bookmaker":"PMU","proba_book":"53","proba_agent":"59","value":"4","risque":"faible","mise_pct":"1.34","analyse":"Everton (14 buts marqués) et Fulham (13) font partie des attaques les moins prolifiques, et Fulham enchaîne les nuls. Risque : la défense d'Everton est privée de Tarkowski, suspendu.","sources":"https://mediapronos.com/pronostic-everton-fulham-compo-probable-06-12/","statut":"perdu","resultat_reel":"2-2, Barry 19', Dewsbury-Hall 68' pour Everton ; Larsson 22', Tete 82' pour Fulham"},{"id":"2026-12-05-05","passage":"2026-12-05","categorie":"safe","sport":"foot","competition":"SA","evenement":"","match":"Lazio - Atalanta","date":"2026-12-06","heure_paris":"15:00","type":"resultat","pari":"Lazio ou nul","cote":"1.26","bookmaker":"Unibet","proba_book":"75","proba_agent":"83","value":"4","risque":"faible","mise_pct":"3","analyse":"La Lazio n'a perdu aucun de ses 13 matchs de Serie A et joue à domicile. Risque : l'Atalanta reste capable de gagner n'importe où (4-4 contre l'Inter).","sources":"https://www.unibet.fr/paris-football/italie/serie-a/3396221/lazio-rome-vs-atalanta","statut":"gagne","resultat_reel":"2-2, Kessié 21' (sp), Krstović 27' pour l'Atalanta ; Floriani Mussolini 35', Zaccagni 46' (passe de Noslin) pour la Lazio ; Dele-Bashiru (Lazio) exclu 74'"},{"id":"2026-12-05-06","passage":"2026-12-05","categorie":"safe","sport":"foot","competition":"L1","evenement":"","match":"Stade Rennais - Stade Brestois","date":"2026-12-06","heure_paris":"17:15","type":"resultat","pari":"Stade Brestois ou nul","cote":"1.63","bookmaker":"Unibet","proba_book":"58","proba_agent":"63","value":"2","risque":"faible","mise_pct":"0.87","analyse":"Brest, 4e et sur 4 victoires de rang, affronte un Rennes sans entraîneur titulaire (Haise mis à pied) et sans son gardien Samba. Risque : Rennes marque beaucoup à domicile (Lepaul, 9 buts).","sources":"https://www.unibet.fr/paris-football/france/ligue-1-mcdonalds/3402577/rennes-vs-brest","statut":"perdu","resultat_reel":"4-3 pour Rennes, Lepaul 34' et 74', Mayenda 37', Nordin 90+4' ; Versini 23', Ajorque 78', Lloris 90+6' pour Brest"},{"id":"2026-12-05-07","passage":"2026-12-05","categorie":"safe","sport":"foot","competition":"PL","evenement":"","match":"Everton - Fulham","date":"2026-12-06","heure_paris":"15:00","type":"resultat","pari":"Moins de 3,5 buts","cote":"1.28","bookmaker":"Unibet","proba_book":"74","proba_agent":"79","value":"1","risque":"faible","mise_pct":"0.51","analyse":"Avec deux attaques peu prolifiques, un match à 4 buts ou plus serait inhabituel. Risque : cote basse, le gain reste modeste.","sources":"https://www.unibet.fr/paris-football/angleterre/premier-league/3402822/everton-vs-fulham","statut":"perdu","resultat_reel":"2-2, Barry 19', Dewsbury-Hall 68' pour Everton ; Larsson 22', Tete 82' pour Fulham"},{"id":"2026-12-05-08","passage":"2026-12-05","categorie":"fun","sport":"foot","competition":"SA","evenement":"","match":"Fiorentina - Cagliari","date":"2026-12-07","heure_paris":"20:45","type":"resultat","pari":"Victoire de Cagliari","cote":"4.70","bookmaker":"Betclic","proba_book":"19","proba_agent":"25","value":"18","risque":"moyen","mise_pct":"1.2","analyse":"La Fiorentina, 16e avec 29 buts encaissés, est privée de son gardien De Gea. Cagliari a déjà gagné 5 matchs. Risque : Cagliari marque très peu (10 buts en 13 matchs).","sources":"https://www.compare-bet.fr/cotes/serie-a.html","statut":"perdu","resultat_reel":"3-1 pour la Fiorentina, Pellegrino 39' et 44', Oulai 90+1' ; Adopo 14' pour Cagliari"},{"id":"2026-12-05-09","passage":"2026-12-05","categorie":"fun","sport":"foot","competition":"L1","evenement":"","match":"Stade Rennais - Stade Brestois","date":"2026-12-06","heure_paris":"17:15","type":"resultat","pari":"Victoire de Stade Brestois","cote":"3.10","bookmaker":"Unibet","proba_book":"29","proba_agent":"37","value":"15","risque":"moyen","mise_pct":"1.5","analyse":"Brest est en forme (4 victoires de suite) face à un Rennes qui a encaissé 25 buts et vit une crise sur le banc. Risque : Brest privé de Le Guen, et Rennes reste dangereux devant.","sources":"https://www.unibet.fr/paris-football/france/ligue-1-mcdonalds/3402577/rennes-vs-brest","statut":"perdu","resultat_reel":"4-3 pour Rennes, Lepaul 34' et 74', Mayenda 37', Nordin 90+4' ; Versini 23', Ajorque 78', Lloris 90+6' pour Brest"},{"id":"2026-12-05-10","passage":"2026-12-05","categorie":"fun","sport":"foot","competition":"BL","evenement":"","match":"Elversberg - VfB Stuttgart","date":"2026-12-06","heure_paris":"17:30","type":"resultat","pari":"Victoire de Elversberg","cote":"3.45","bookmaker":"Betclic","proba_book":"27","proba_agent":"32","value":"10","risque":"moyen","mise_pct":"1.04","analyse":"Stuttgart n'a gagné aucun de ses 2 derniers matchs et voyage sans Diehl ni Zagadou ; le modèle juge la cote d'Elversberg trop haute pour un match à domicile. Risque : Elversberg reste sur 3 défaites.","sources":"https://mediapronos.com/pronostic-sv-07-elversberg-vfb-stuttgart-compo-probable-06-12/","statut":"gagne","resultat_reel":"5-2 pour Elversberg, Onyeka 13', Futkeu 19' et 41', Krattenmacher 72', Günther 79' ; Undav 74', Pejčinović 76' pour Stuttgart"},{"id":"2026-12-05-11","passage":"2026-12-05","categorie":"fun","sport":"foot","competition":"SA","evenement":"","match":"Lazio - Atalanta","date":"2026-12-06","heure_paris":"15:00","type":"passeur","pari":"Mattia Zaccagni passeur décisif","cote":"3.25","bookmaker":"Unibet","proba_book":"27","proba_agent":"34","value":"10","risque":"moyen","mise_pct":"1.07","analyse":"Zaccagni est co-meilleur passeur de Serie A (7 passes en 11 matchs) et la Lazio devrait se créer des occasions. Risque : il est souvent remplacé en seconde période.","sources":"https://www.unibet.fr/paris-football/italie/serie-a/3396221/lazio-rome-vs-atalanta","statut":"perdu","resultat_reel":"2-2, Kessié 21' (sp), Krstović 27' pour l'Atalanta ; Floriani Mussolini 35', Zaccagni 46' (passe de Noslin) pour la Lazio ; Dele-Bashiru (Lazio) exclu 74' ; Zaccagni buteur mais sans passe décisive"},{"id":"2026-12-05-12","passage":"2026-12-05","categorie":"fun","sport":"foot","competition":"LIGA","evenement":"","match":"Osasuna - Elche","date":"2026-12-06","heure_paris":"14:00","type":"resultat","pari":"Victoire de Elche","cote":"3.65","bookmaker":"Betclic","proba_book":"25","proba_agent":"30","value":"9","risque":"moyen","mise_pct":"0.85","analyse":"Osasuna a encaissé 24 buts en 14 matchs et n'a gagné que 4 fois. Elche peut s'imposer malgré Buonanotte, suspendu. Risque : Elche n'a que 2 victoires cette saison.","sources":"https://mediapronos.com/pronostic-osasuna-elche-compo-probable-06-12/","statut":"perdu","resultat_reel":"2-0 pour Osasuna, Aimar Oroz 3', Budimir 50' (sp)"},{"id":"2026-12-05-13","passage":"2026-12-05","categorie":"fun","sport":"foot","competition":"LIGA","evenement":"","match":"Athletic Bilbao - Real Madrid","date":"2026-12-06","heure_paris":"16:15","type":"resultat","pari":"Victoire de Athletic Bilbao","cote":"5.00","bookmaker":"Betclic","proba_book":"18","proba_agent":"21","value":"6","risque":"moyen","mise_pct":"0.4","analyse":"Le Real se déplace sans Konaté, Rodrygo ni Asencio, à San Mamés, face à une équipe de Bilbao qui n'encaisse que 15 buts en 13 matchs. Risque : le Real a gagné 12 de ses 15 matchs.","sources":"https://mediapronos.com/pronostic-athletic-club-real-madrid-compo-probable-06-12/","statut":"perdu","resultat_reel":"1-1, Laporte 51' pour l'Athletic ; Huijsen 56' pour le Real"},{"id":"2026-12-05-14","passage":"2026-12-05","categorie":"fun","sport":"foot","competition":"SA","evenement":"","match":"Venise - Sassuolo","date":"2026-12-07","heure_paris":"18:30","type":"resultat","pari":"Victoire de Sassuolo","cote":"3.10","bookmaker":"Betclic","proba_book":"29","proba_agent":"34","value":"6","risque":"moyen","mise_pct":"0.67","analyse":"Venise est dernier avec seulement 8 buts marqués en 13 matchs. Sassuolo peut en profiter. Risque : Sassuolo encaisse beaucoup (31 buts) et n'a gagné aucun de ses 5 derniers matchs.","sources":"https://www.compare-bet.fr/cotes/serie-a.html","statut":"perdu","resultat_reel":"2-1 pour Venise, Adorante 49' et 73' ; Bowie 11' pour Sassuolo"},{"id":"2026-12-05-15","passage":"2026-12-05","categorie":"fun","sport":"foot","competition":"PL","evenement":"","match":"Tottenham - Arsenal","date":"2026-12-06","heure_paris":"17:30","type":"resultat","pari":"Victoire de Tottenham","cote":"3.78","bookmaker":"Betclic","proba_book":"24","proba_agent":"28","value":"5","risque":"moyen","mise_pct":"0.42","analyse":"Arsenal se déplace sans Saka ni Zubimendi et a concédé 3 nuls lors de ses 5 derniers matchs. Tottenham n'encaisse que 12 buts en 13 matchs. Risque : Arsenal reste leader, avec l'une des meilleures défenses.","sources":"https://mediapronos.com/pronostic-tottenham-hotspur-arsenal-compo-probable-06-12/","statut":"perdu","resultat_reel":"1-1, Kudus 37' (passe de Robertson) ; Gabriel 74' (coup franc de Rice)"},{"id":"2026-12-05-16","passage":"2026-12-05","categorie":"fun","sport":"foot","competition":"SA","evenement":"","match":"Genoa - Torino","date":"2026-12-06","heure_paris":"12:30","type":"buteur","pari":"Milutin Osmajić buteur","cote":"3.15","bookmaker":"Unibet","proba_book":"28","proba_agent":"33","value":"5","risque":"moyen","mise_pct":"0.56","analyse":"Osmajić a marqué 6 buts en 12 matchs, face à un Torino privé d'Ismajli et du gardien Israel. Risque : Genoa marque peu (13 buts au total).","sources":"https://www.unibet.fr/paris-football/italie/serie-a/3396218/genoa-vs-torino","statut":"perdu","resultat_reel":"2-2, H. J. Traoré 35', Messias 61' pour Genoa ; Casadei 13', Pellegri 89' pour le Torino ; Osmajić sans but"},{"id":"2026-12-05-17","passage":"2026-12-05","categorie":"fun","sport":"foot","competition":"SA","evenement":"","match":"AC Milan - Parme","date":"2026-12-06","heure_paris":"20:45","type":"passeur","pari":"Adrien Rabiot passeur décisif","cote":"3.20","bookmaker":"Unibet","proba_book":"27","proba_agent":"32","value":"3","risque":"moyen","mise_pct":"0.3","analyse":"Rabiot compte 6 passes décisives en 11 matchs, et Milan reçoit Parme, avant-dernier. Risque : la rotation au milieu et un match vite plié peuvent réduire son temps de jeu.","sources":"https://www.unibet.fr/paris-football/italie/serie-a/3396230/milan-ac-vs-parme","statut":"perdu","resultat_reel":"1-0 pour Milan, Jashari 84' (passe de Cissé) ; Rabiot sorti blessé à la 68e sans passe décisive"},{"id":"2026-12-05-18","passage":"2026-12-05","categorie":"fun","sport":"foot","competition":"SA","evenement":"","match":"Genoa - Torino","date":"2026-12-06","heure_paris":"12:30","type":"resultat","pari":"Victoire de Torino","cote":"3.30","bookmaker":"Betclic","proba_book":"28","proba_agent":"31","value":"2","risque":"moyen","mise_pct":"0.25","analyse":"Le Torino reste imprévisible, et Genoa est privé de Baldanzi et de Colombo. Risque : le Torino n'a gagné aucun de ses 5 derniers matchs.","sources":"https://mediapronos.com/pronostic-genoa-torino-compo-probable-06-12/","statut":"perdu","resultat_reel":"2-2, H. J. Traoré 35', Messias 61' pour Genoa ; Casadei 13', Pellegri 89' pour le Torino"},{"id":"2026-12-05-19","passage":"2026-12-05","categorie":"hyperfun","sport":"foot","competition":"SA+BL","evenement":"","match":"Combiné - Lazio et Elversberg gagnent","date":"2026-12-06","heure_paris":"15:00","type":"combine","pari":"Combiné : Lazio et Elversberg gagnent","cote":"6.62","bookmaker":"Betclic","proba_book":"13","proba_agent":"21","value":"39","risque":"élevé","mise_pct":"0.5","analyse":"Ce combiné associe deux équipes à domicile qui ont un avantage sur le papier : la Lazio invaincue et Elversberg face à un Stuttgart irrégulier. Risque : il faut que les deux paris gagnent, et un combiné perd plus souvent qu'il ne gagne.","sources":"https://mediapronos.com/pronostic-lazio-atalanta-compo-probable-06-12/ | https://mediapronos.com/pronostic-sv-07-elversberg-vfb-stuttgart-compo-probable-06-12/","statut":"perdu","resultat_reel":"Lazio-Atalanta 2-2 (perdu) ; Elversberg-Stuttgart 5-2 (gagné)"},{"id":"2026-12-05-20","passage":"2026-12-05","categorie":"hyperfun","sport":"foot","competition":"SA+PL","evenement":"","match":"Combiné - Lazio et Tottenham gagnent","date":"2026-12-06","heure_paris":"15:00","type":"combine","pari":"Combiné : Lazio et Tottenham gagnent","cote":"7.26","bookmaker":"Betclic","proba_book":"12","proba_agent":"18","value":"31","risque":"élevé","mise_pct":"0.5","analyse":"Ce combiné associe la Lazio invaincue et Tottenham face à un Arsenal diminué (Saka, Zubimendi). Risque : il faut que les deux paris gagnent, et Tottenham reste outsider.","sources":"https://mediapronos.com/pronostic-lazio-atalanta-compo-probable-06-12/ | https://mediapronos.com/pronostic-tottenham-hotspur-arsenal-compo-probable-06-12/","statut":"perdu","resultat_reel":"Lazio-Atalanta 2-2 (perdu) ; Tottenham-Arsenal 1-1 (perdu)"}],"calendrier":[],"statistiques":[],"articles":[],"mode":"paris"};
+/* ===== FIN DES DONNÉES ===== */
+
+const COMPS = {
+  L1:{nom:"Ligue 1", zones:{ldc:4, eur:6, bar:[16], rel:2}},
+  PL:{nom:"Premier League", zones:{ldc:4, eur:7, bar:[], rel:3}},
+  LIGA:{nom:"Liga", zones:{ldc:4, eur:6, bar:[], rel:3}},
+  SA:{nom:"Serie A", zones:{ldc:4, eur:6, bar:[], rel:3}},
+  BL:{nom:"Bundesliga", zones:{ldc:4, eur:6, bar:[16], rel:2}},
+  LDC:{nom:"Ligue des champions", zones:{ldc:8, eur:24, bar:[], rel:12}, ldc:true},
+  MMA:{nom:"MMA"}
+};
+const ORDER = ["L1","PL","LIGA","SA","BL","LDC","MMA"];
+const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+let filtre = "ALL";
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const col = c => `var(--${COMPS[c] ? c : "ink"})`;
+const nomComp = c => COMPS[c]?.nom || c;
+const dateLongue = iso => { if(!iso) return ""; const [y,m,d]=iso.slice(0,10).split("-").map(Number); const dt=new Date(Date.UTC(y,m-1,d)); const j=JOURS[dt.getUTCDay()]; return `${j.charAt(0).toUpperCase()+j.slice(1)} ${d} ${MOIS[m-1]}`; };
+const garde = c => filtre === "ALL" || c === filtre;
+const num = v => (v === "" || v == null) ? null : Number(v);
+const present = (rows, k) => rows.some(r => r[k] !== "" && r[k] != null);
+
+function sources(s){
+  const list = String(s||"").split("|").map(x=>x.trim()).filter(Boolean);
+  if(!list.length) return "";
+  return `<p class="sources">Sources : ${list.map(u=>{let h=u; try{h=new URL(u).hostname.replace(/^www\./,"")}catch(e){} return `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(h)}</a>`}).join(", ")}</p>`;
+}
+function texte(t){
+  return String(t||"").split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b => b.startsWith("## ") ? `<h3>${esc(b.slice(3))}</h3>` : `<p>${esc(b)}</p>`).join("");
+}
+function vide(msg){
+  return `<div class="empty"><p>${msg}</p><button class="chip" onclick="setFiltre('ALL')">Voir toutes les compétitions</button></div>`;
+}
+
+function renderUne(){
+  const arts = DATA.articles.filter(a=>garde(a.competition));
+  const g = arts.find(a=>a.type==="grand");
+  const s = arts.filter(a=>a.type!=="grand");
+  if(!g && !s.length) return vide("Pas d'article sur cette compétition cette semaine.");
+  let h = "";
+  if(g){
+    h += `<article class="hero" style="--hero-c:${col(g.competition)}">
+      <div class="hero-head">
+        <p class="tag"><span class="dot" style="background:${col(g.competition)}"></span>${esc(nomComp(g.competition))}</p>
+        <h1>${esc(g.titre)}</h1>
+        ${g.chapeau?`<p class="chapo">${esc(g.chapeau)}</p>`:""}
+      </div>
+      <div class="hero-body">
+        <div class="article">${texte(g.texte)}${sources(g.sources)}</div>
+        ${s.length?`<aside class="side"><h4>À lire aussi</h4>${s.map(brief).join("")}</aside>`:""}
+      </div>
+    </article>`;
+  } else {
+    h += `<div class="briefs-row">${s.map(brief).join("")}</div>`;
+  }
+  return h;
+}
+function brief(a){
+  return `<article class="brief" style="--c:${col(a.competition)}">
+    <p class="mini"><span class="dot" style="background:${col(a.competition)}"></span>${esc(nomComp(a.competition))}</p>
+    <h3>${esc(a.titre)}</h3>${a.chapeau?`<p><strong>${esc(a.chapeau)}</strong></p>`:""}${texte(a.texte)}${sources(a.sources)}</article>`;
+}
+
+function labelJournee(j){
+  const t = String(j??"").trim(); if(!t) return "";
+  if(/^\d+$/.test(t)) return t==="1" ? "1re journée" : `${t}e journée`;
+  return t.charAt(0).toUpperCase()+t.slice(1);
+}
+function parJournee(ms, recentDabord){
+  const groupes = [];
+  for(const m of ms){
+    const k = String(m.journee??"").trim();
+    let g = groupes.find(x=>x.k===k); if(!g){ g={k, ms:[]}; groupes.push(g); }
+    g.ms.push(m);
+  }
+  groupes.sort((a,b)=>{ const na=Number(a.k), nb=Number(b.k); return (isNaN(na)||isNaN(nb)) ? a.ms[0].date.localeCompare(b.ms[0].date) : na-nb; });
+  return recentDabord ? groupes.reverse() : groupes;
+}
+function renderScores(){
+  let h = "";
+  for(const c of ORDER){
+    if(!garde(c)) continue;
+    const ms = DATA.scores.filter(m=>m.competition===c).sort((a,b)=>(a.date+(a.heure_paris||"")).localeCompare(b.date+(b.heure_paris||"")));
+    if(!ms.length) continue;
+    h += `<h2 class="comp-title"><span class="bar" style="background:${col(c)}"></span>${esc(nomComp(c))}</h2>`;
+    // Vue « Toutes » : seulement la journée la plus récente. Championnat choisi : toutes les journées, la plus récente en premier.
+    const groupes = parJournee(ms, true);
+    const montrees = filtre==="ALL" ? groupes.slice(0,1) : groupes;
+    for(const g of montrees){
+      if(g.k) h += `<h3 class="journee">${esc(labelJournee(g.k))}</h3>`;
+      let jour = "";
+      for(const m of g.ms){
+        if(m.date!==jour){ jour=m.date; h += `<p class="day">${dateLongue(jour)}</p>`; }
+        const d=num(m.score_dom), e=num(m.score_ext);
+        const avenir = m.statut==="a_venir" || d===null || e===null;
+        if(avenir){
+          const etat = m.statut==="reporte" ? "Reporté" : m.statut==="annule" ? "Annulé" : (m.heure_paris||"À venir");
+          h += `<div class="match avenir"><span class="h">${esc(m.domicile)}</span><span class="score">${esc(etat)}</span><span class="a">${esc(m.exterieur)}</span></div>`;
+          continue;
+        }
+        const cd = d>e?"win":d<e?"lose":"", ce = e>d?"win":e<d?"lose":"";
+        h += `<div class="match"><span class="h ${cd}">${esc(m.domicile)}</span><span class="score">${esc(m.score_dom)} - ${esc(m.score_ext)}</span><span class="a ${ce}">${esc(m.exterieur)}</span>${m.buteurs?`<span class="buts">${esc(m.buteurs)}</span>`:""}</div>`;
+      }
+    }
+    if(filtre==="ALL" && groupes.length>1){
+      const n = groupes.length-1;
+      h += `<button class="plus" onclick="setFiltre('${c}')">Voir ${n>1?`les ${n} journées précédentes`:"la journée précédente"} de ${esc(nomComp(c))}</button>`;
+    }
+  }
+  return h || vide("Pas de match joué sur cette compétition depuis la dernière mise à jour.");
+}
+
+function zone(c, r, n){
+  const z = COMPS[c]?.zones; if(!z) return "";
+  if(r<=z.ldc) return "z-ldc";
+  if(COMPS[c].ldc){ return r<=z.eur ? "z-bar" : ""; }
+  if(r<=z.eur) return "z-eur";
+  if(z.bar.includes(r)) return "z-bar";
+  if(r>n-z.rel) return "z-rel";
+  return "";
+}
+function renderClassements(){
+  let h = "";
+  for(const c of ORDER){
+    if(!garde(c)) continue;
+    const rows = DATA.classements.filter(r=>r.competition===c).sort((a,b)=>num(a.rang)-num(b.rang));
+    if(!rows.length) continue;
+    const opt = ["bp","bc","diff"].filter(k=>present(rows,k));
+    const forme = present(rows,"forme_5");
+    h += `<h2 class="comp-title"><span class="bar" style="background:${col(c)}"></span>${esc(nomComp(c))}</h2>
+    <div class="table-wrap"><table><thead><tr><th>#</th><th class="l">Équipe</th><th>Pts</th><th>J</th><th>G</th><th>N</th><th>P</th>${opt.map(k=>`<th>${{bp:"BP",bc:"BC",diff:"Diff."}[k]}</th>`).join("")}${forme?`<th>Forme</th>`:""}</tr></thead><tbody>`;
+    for(const r of rows){
+      h += `<tr class="${zone(c,num(r.rang),rows.length)}"><td class="rk">${esc(r.rang)}</td><td class="team">${esc(r.equipe)}</td><td class="pts">${esc(r.points)}</td><td>${esc(r.joues)}</td><td>${esc(r.gagnes)}</td><td>${esc(r.nuls)}</td><td>${esc(r.perdus)}</td>${opt.map(k=>`<td>${esc(r[k])}</td>`).join("")}${forme?`<td><span class="form">${String(r.forme_5||"").split("").map(x=>`<b class="${esc(x)}">${esc(x)}</b>`).join("")}</span></td>`:""}</tr>`;
+    }
+    h += `</tbody></table></div>`;
+    h += COMPS[c].ldc
+      ? `<div class="legend"><span><i style="background:var(--green)"></i>Huitièmes de finale directs</span><span><i style="background:#F2B134"></i>Barrages</span></div>`
+      : `<div class="legend"><span><i style="background:var(--green)"></i>Ligue des champions</span><span><i style="background:#7FC8F8"></i>Coupes d'Europe</span>${COMPS[c].zones.bar.length?`<span><i style="background:#F2B134"></i>Barrage</span>`:""}<span><i style="background:var(--red)"></i>Relégation</span></div>`;
+  }
+  return h || vide("Pas de classement pour cette compétition.");
+}
+
+function renderCalendrier(){
+  let h = "";
+  for(const c of ORDER){
+    if(!garde(c)) continue;
+    const ms = DATA.calendrier.filter(m=>m.competition===c).sort((a,b)=>(a.date+a.heure_paris).localeCompare(b.date+b.heure_paris));
+    if(!ms.length) continue;
+    h += `<h2 class="comp-title"><span class="bar" style="background:${col(c)}"></span>${esc(nomComp(c))}</h2>`;
+    for(const g of parJournee(ms)){
+      if(g.k) h += `<h3 class="journee">${esc(labelJournee(g.k))}</h3>`;
+      for(const m of g.ms){
+        const lead = /leader/i.test(m.enjeu||"");
+        h += `<div class="fixture" style="border-left:5px solid ${col(c)}"><span class="hr">${esc(m.heure_paris)}</span><div><div class="teams">${esc(m.domicile)} <span class="vs">contre</span> ${esc(m.exterieur)}</div><p class="mini" style="margin:4px 0 0">${dateLongue(m.date)}${m.enjeu?` <span class="enjeu ${lead?"lead":""}">${esc(m.enjeu)}</span>`:""}</p></div></div>`;
+      }
+    }
+  }
+  return h || vide("Pas de match programmé sur cette compétition avant la prochaine mise à jour.");
+}
+
+function renderStats(){
+  let h = "";
+  for(const c of ORDER){
+    if(!garde(c)) continue;
+    const st = DATA.statistiques.filter(s=>s.competition===c);
+    if(!st.length) continue;
+    h += `<h2 class="comp-title"><span class="bar" style="background:${col(c)}"></span>${esc(nomComp(c))}</h2>`;
+    if(st.length) h += `<div class="stats-grid">${st.map(s=>`<div class="stat" style="--c:${col(c)}"><p class="k">${esc(s.indicateur)}</p><p class="v">${esc(/^-?\d+\.\d+$/.test(String(s.valeur))?String(s.valeur).replace(".",","):s.valeur)}</p><p class="w">${esc(s.equipe_ou_joueur)}</p></div>`).join("")}</div>`;
+  }
+  return h || vide("Pas de statistique pour cette compétition.");
+}
+
+function tableJoueurs(rows, titre, cle, autre){
+  if(!rows.length) return "";
+  const a = present(rows,autre), m = present(rows,"matchs");
+  const lib = {buts:"Buts", passes:"Passes"};
+  return `<div><h3>${titre}</h3><div class="table-wrap"><table><thead><tr><th>#</th><th class="l">Joueur</th><th class="l">Club</th><th>${lib[cle]}</th>${a?`<th>${lib[autre]}</th>`:""}${m?"<th>Matchs</th>":""}</tr></thead><tbody>${rows.map(p=>`<tr><td class="rk">${esc(p.rang)}</td><td class="team">${esc(p.joueur)}</td><td class="l">${esc(p.equipe)}</td><td class="pts">${esc(p[cle])}</td>${a?`<td>${esc(p[autre])}</td>`:""}${m?`<td>${esc(p.matchs)}</td>`:""}</tr>`).join("")}</tbody></table></div></div>`;
+}
+function renderJoueurs(){
+  let h = "";
+  for(const c of ORDER){
+    if(!garde(c)) continue;
+    const tri = k => (a,b)=>num(a.rang)-num(b.rang)||num(b[k])-num(a[k]);
+    const bt = DATA.buteurs.filter(b=>b.competition===c).sort(tri("buts"));
+    const ps = (DATA.passeurs||[]).filter(p=>p.competition===c).sort(tri("passes"));
+    if(!bt.length && !ps.length) continue;
+    h += `<h2 class="comp-title"><span class="bar" style="background:${col(c)}"></span>${esc(nomComp(c))}</h2>`;
+    h += `<div class="duo">${tableJoueurs(bt,"Meilleurs buteurs","buts","passes")}${tableJoueurs(ps,"Meilleurs passeurs","passes","buts")}</div>`;
+  }
+  return h || vide("Pas de classement des buteurs ni des passeurs pour cette compétition.");
+}
+
+const CATS = [["safe","Safe","les plus probables"],["fun","Fun","plus risqués, mieux payés"],["hyperfun","Hyperfun","le coup de poker"]];
+const decimal = v => String(v??"").replace(".",",");
+function bilanParis(){
+  const joues = (DATA.historique||[]).filter(p=>p.statut==="gagne"||p.statut==="perdu");
+  if(!joues.length) return "";
+  const bloc = (liste, titre) => {
+    if(!liste.length) return "";
+    const g = liste.filter(p=>p.statut==="gagne");
+    const mises = liste.reduce((s,p)=>s+(num(p.mise_pct)||0),0);
+    const gain = liste.reduce((s,p)=>s+(p.statut==="gagne" ? (num(p.mise_pct)||0)*((num(p.cote)||1)-1) : -(num(p.mise_pct)||0)),0);
+    const rdt = mises ? Math.round(gain/mises*100) : 0;
+    return `<div>${titre}<b>${g.length} / ${liste.length}</b>rendement ${rdt>0?"+":""}${rdt} %</div>`;
+  };
+  return `<div class="bilan">${bloc(joues,"Bilan depuis le début")}${CATS.map(([k,n])=>bloc(joues.filter(p=>p.categorie===k),n)).join("")}</div>`;
+}
+function dangerAvantage(p){
+  const pa = num(p.proba_agent), pb = num(p.proba_book), v = num(p.value);
+  if(pa===null) return "";
+  const perd = Math.round((100-pa)/10);
+  const ecart = pb!==null ? pa-pb : null;
+  const danger = pa>=70 ? "faible" : pa>=55 ? "modéré" : pa>=35 ? "élevé" : "très élevé";
+  return `<p class="da"><b>Danger ${danger}</b> : ce pari perd environ ${perd} fois sur 10${pa<50?", il perd plus souvent qu'il ne gagne":""}.</p>
+    <p class="da"><b>Avantage</b> : ${ecart!==null?`notre estimation est ${ecart>=0?"supérieure":"inférieure"} de ${Math.abs(ecart)} point${Math.abs(ecart)>1?"s":""} à celle du bookmaker`:"estimation propre à l'agent"}${v!==null?`, soit un gain espéré d'environ ${v>0?"+":""}${v} % de la mise sur le long terme`:""}.</p>`;
+}
+function carteParis(p){
+  const r = String(p.risque||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const quand = `${dateLongue(p.date)}${p.heure_paris?` à ${esc(p.heure_paris).replace(":"," h ")}`:""}`;
+  const v = num(p.value);
+  return `<article class="bet" style="--k:var(--${esc(p.categorie)})">
+    <p class="quand"><span class="dot" style="background:${col(p.competition)}"></span>${esc(p.evenement || nomComp(p.competition))} · ${quand}</p>
+    <p class="affiche">${esc(p.match)}</p>
+    <p class="pari">${esc(p.pari)}</p>
+    <div class="chiffres">
+      <div><span>Probabilité</span><b>${esc(p.proba_agent)} %</b><small>selon notre agent</small></div>
+      <div><span>Cote</span><b>${esc(decimal(p.cote))}</b><small>${esc(p.bookmaker)}</small></div>
+      <div><span>Risque</span><span class="risque ${esc(r)}">${esc(p.risque)}</span></div>
+    </div>
+    ${dangerAvantage(p)}
+    <p class="plus-info">Le bookmaker estime ${esc(p.proba_book)} %${p.mise_pct?` · mise conseillée ${esc(decimal(p.mise_pct))} % du budget`:""}</p>
+    ${p.analyse?`<p class="analyse">${esc(p.analyse)}</p>`:""}
+    ${sources(p.sources)}
+  </article>`;
+}
+let vueParis = "avenir";
+let budget = 100;
+try{ const b = Number(localStorage.getItem("fpdv-budget")); if(b>0) budget = b; }catch(e){}
+const euros = v => `${v>0?"+":v<0?"−":""}${Math.abs(v).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})} €`;
+const PREVENTION = `<div class="prevention"><strong>Jouer comporte des risques : endettement, isolement, dépendance. Pour être aidé, appelez le 09 74 75 13 13 (appel non surtaxé).</strong>Interdit aux moins de 18 ans. Aucun pari n'est gagné d'avance : ces probabilités sont des estimations, pas des certitudes.</div>`;
+function setVueParis(v){ vueParis = v; draw(); }
+let periodeHist = "tout", sportHist = "tout";
+function setHist(k, v){ if(k==="periode") periodeHist = v; else sportHist = v; draw(); }
+const ilYa7 = () => new Date(Date.now() - 7*864e5).toISOString().slice(0,10);
+const dansPeriode = (p, per) => per==="tout" || (p.date||"") >= ilYa7();
+const dansSport = (p, sp) => sp==="tout" || (p.sport||"foot") === sp;
+function setBudget(v){ const n = Number(String(v).replace(",",".")); if(n>0){ budget = n; try{ localStorage.setItem("fpdv-budget", n); }catch(e){} draw(); } }
+function gainEuros(p){
+  const mise = budget * (num(p.mise_pct)||0) / 100;
+  return p.statut==="gagne" ? mise*((num(p.cote)||1)-1) : p.statut==="perdu" ? -mise : 0;
+}
+function renderParis(){
+  const aVenir = (DATA.paris||[]).filter(p=>garde(p.competition));
+  const histo = (DATA.historique||[]).filter(p=>garde(p.competition));
+  let h = (DATA.historique||[]).length ? `<div class="vue-paris"><button class="chip" aria-pressed="${vueParis==="avenir"}" onclick="setVueParis('avenir')">Paris à venir</button><button class="chip" aria-pressed="${vueParis==="historique"}" onclick="setVueParis('historique')">Historique</button></div>` : "";
+  if(vueParis==="historique" && (DATA.historique||[]).length) return h + renderHistorique(histo) + PREVENTION;
+  h += `<p class="intro">Les paris retenus par notre agent pour les prochains jours. Pour chacun : la probabilité qu'il estime, la meilleure cote relevée (Winamax ou Betclic en priorité) et le niveau de risque. La mise conseillée est un pourcentage d'un budget que vous fixez à l'avance.</p>`;
+  h += bilanParis();
+  if(!aVenir.length) h += vide((DATA.paris||[]).length ? "Pas de pari sur cette compétition pour cette période." : "Les prochains paris arrivent au prochain passage de l'agent.");
+  for(const [k,n,sous] of CATS){
+    const l = aVenir.filter(p=>p.categorie===k).sort((a,b)=>(a.date+a.heure_paris).localeCompare(b.date+b.heure_paris));
+    if(!l.length) continue;
+    h += `<h2 class="cat-title" style="--k:var(--${k})">${n} <small>${sous}</small></h2><div class="bets">${l.map(carteParis).join("")}</div>`;
+  }
+  return h + PREVENTION;
+}
+function renderHistorique(histoBrut){
+  const termines = l => l.filter(p=>p.statut==="gagne"||p.statut==="perdu");
+  const solde = l => termines(l).reduce((s,p)=>s+gainEuros(p),0);
+  const histo = histoBrut.filter(p=>dansSport(p, sportHist));
+  const fin = termines(histo.filter(p=>dansPeriode(p, periodeHist))).sort((a,b)=>(a.date+(a.heure_paris||"")+a.id).localeCompare(b.date+(b.heure_paris||"")+b.id));
+  const total = solde(fin);
+  const g = fin.filter(p=>p.statut==="gagne").length;
+  const puce = (k, v, lib, actif) => `<button class="chip" aria-pressed="${actif===v}" onclick="setHist('${k}','${v}')">${lib}</button>`;
+  const libPer = periodeHist==="semaine" ? "sur les 7 derniers jours" : "depuis le début";
+  const libSp = {tout:"", foot:" (foot uniquement)", mma:" (MMA uniquement)"}[sportHist];
+  let h = `<div class="filtres-hist"><div class="vue-paris">${puce("periode","semaine","Dernière semaine",periodeHist)}${puce("periode","tout","Depuis le début",periodeHist)}</div>
+    <div class="vue-paris">${puce("sport","tout","Foot et MMA",sportHist)}${puce("sport","foot","Foot",sportHist)}${puce("sport","mma","MMA",sportHist)}</div></div>`;
+  h += `<div class="hist-tete"><div><div class="solde">${euros(total)}</div><p class="solde-txt">Solde ${libPer}${libSp}, si vous aviez misé à chaque fois la somme conseillée par l'agent avec un budget de ${budget.toLocaleString("fr-FR")} € (mises calculées sur ce budget de départ). ${g} pari${g>1?"s":""} gagné${g>1?"s":""} sur ${fin.length}.</p></div>
+    <div class="budget"><label for="budget">Votre budget (€)</label><input id="budget" type="number" min="1" step="10" value="${budget}" onchange="setBudget(this.value)"></div></div>`;
+  // Récapitulatif des 6 soldes (période × sport)
+  const cell = (per, sp) => { const l = termines(histoBrut.filter(p=>dansPeriode(p,per) && dansSport(p,sp))); return l.length ? `${euros(solde(l))}<small>${l.filter(p=>p.statut==="gagne").length} / ${l.length} gagnés</small>` : `–<small>aucun pari</small>`; };
+  h += `<div class="table-wrap recap"><table><thead><tr><th class="l">Solde</th><th>Foot et MMA</th><th>Foot</th><th>MMA</th></tr></thead><tbody>
+    <tr><td class="l">Dernière semaine</td><td>${cell("semaine","tout")}</td><td>${cell("semaine","foot")}</td><td>${cell("semaine","mma")}</td></tr>
+    <tr><td class="l">Depuis le début</td><td>${cell("tout","tout")}</td><td>${cell("tout","foot")}</td><td>${cell("tout","mma")}</td></tr></tbody></table></div>`;
+  if(fin.length){
+    h += graphBarres(fin) + graphCourbe(fin);
+  } else {
+    h += `<div class="empty"><p>Aucun pari terminé sur cette sélection pour l'instant.</p></div>`;
+  }
+  // Historique des 14 derniers jours
+  const limite = new Date(Date.now() - 14*864e5).toISOString().slice(0,10);
+  const recents = histo.filter(p=>(p.date||"")>=limite).sort((a,b)=>(b.date+(b.heure_paris||"")).localeCompare(a.date+(a.heure_paris||"")));
+  if(recents.length){
+    const lib = {gagne:"✓ Gagné", perdu:"✗ Perdu", annule:"Annulé", en_attente:"En attente"};
+    h += `<h2 class="cat-title" style="--k:var(--ink)">Les deux dernières semaines <small>${recents.length} pari${recents.length>1?"s":""}</small></h2>
+    <div class="table-wrap"><table class="hist-table"><thead><tr><th class="l d">Date</th><th class="l">Pari</th><th>Cote</th><th>Mise</th><th class="l">Résultat</th><th>Gain</th></tr></thead><tbody>${recents.map(p=>{
+      const mise = budget*(num(p.mise_pct)||0)/100, gn = gainEuros(p);
+      return `<tr><td class="l n d">${esc(dateLongue(p.date))}</td><td class="l"><strong>${esc(p.pari)}</strong><br><span class="reel">${esc(p.match)} · ${esc(p.categorie)}<span class="d-mob"> · ${esc(dateLongue(p.date))}</span></span></td><td class="n">${esc(decimal(p.cote))}</td><td class="n">${mise.toLocaleString("fr-FR",{maximumFractionDigits:2})} €</td><td class="l"><span class="statut ${esc(p.statut)}">${lib[p.statut]||esc(p.statut)}</span>${p.resultat_reel?`<br><span class="reel">${esc(p.resultat_reel)}</span>`:""}</td><td class="n">${p.statut==="gagne"||p.statut==="perdu"?euros(gn):"–"}</td></tr>`;
+    }).join("")}</tbody></table></div>`;
+  }
+  return h;
+}
+const largeurGraph = () => window.innerWidth < 600 ? 340 : 640;
+function graphBarres(fin){
+  const groupes = [];
+  for(const p of fin){ let x = groupes.find(g=>g.k===p.passage); if(!x){ x={k:p.passage,g:0,p:0}; groupes.push(x); } p.statut==="gagne" ? x.g++ : x.p++; }
+  groupes.sort((a,b)=>a.k.localeCompare(b.k));
+  const W=largeurGraph(), H=220, m={t:10,r:8,b:28,l:28}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const max = Math.max(1, ...groupes.map(x=>x.g+x.p));
+  const pas = Math.max(1, Math.ceil(max/4)), haut = pas*Math.ceil(max/pas);
+  const y = v => m.t + ih - v/haut*ih, bw = Math.min(46, iw/groupes.length*0.6);
+  let s = "";
+  for(let v=0; v<=haut; v+=pas) s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#EEEBE4"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  groupes.forEach((x,i)=>{
+    const cx = m.l + iw*(i+0.5)/groupes.length, x0 = cx-bw/2;
+    const yg = y(x.g), yp = y(x.g+x.p);
+    const tip = `Passage du ${dateLongue(x.k).toLowerCase()} : ${x.g} gagné${x.g>1?"s":""}, ${x.p} perdu${x.p>1?"s":""}`;
+    if(x.g) s += `<path d="M${x0},${y(0)} V${yg+(x.p?1:4)} ${x.p?"":`Q${x0},${yg} ${x0+4},${yg} H${x0+bw-4} Q${x0+bw},${yg} ${x0+bw},${yg+4}`} ${x.p?`H${x0+bw}`:""} V${y(0)} Z" fill="var(--safe)"/>`;
+    if(x.p) s += `<path d="M${x0},${yg-1} V${yp+4} Q${x0},${yp} ${x0+4},${yp} H${x0+bw-4} Q${x0+bw},${yp} ${x0+bw},${yp+4} V${yg-1} Z" fill="#E5484D"/>`;
+    s += `<rect x="${cx-iw/groupes.length/2}" y="${m.t}" width="${iw/groupes.length}" height="${ih}" fill="transparent" data-tip="${esc(tip)}"/>`;
+    s += `<text x="${cx}" y="${H-8}" text-anchor="middle">${esc(x.k.slice(8,10)+"/"+x.k.slice(5,7))}</text>`;
+  });
+  s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="#B9B5AB"/>`;
+  return `<div class="graph"><h3>Paris gagnés et perdus</h3><p class="sous">Par passage de l'agent</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Paris gagnés et perdus par passage">${s}</svg><div class="legende"><span><i style="background:var(--safe)"></i>Gagnés</span><span><i style="background:#E5484D"></i>Perdus</span></div><div class="bulle"></div></div>`;
+}
+function graphCourbe(fin){
+  let cumul = 0;
+  const pts = [{v:0, tip:"Départ"}].concat(fin.map(p=>{ const gn = gainEuros(p); cumul += gn; return {v:cumul, tip:`${dateLongue(p.date)} : ${p.pari} (cote ${decimal(p.cote)}) ${p.statut==="gagne"?"gagné":"perdu"}, ${euros(gn)}. Total : ${euros(cumul)}`}; }));
+  const W=largeurGraph(), H=220, m={t:12,r:12,b:22,l:52}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const vals = pts.map(p=>p.v), brut = (Math.max(0,...vals) - Math.min(0,...vals)) / 4 || 1;
+  const p10 = Math.pow(10, Math.floor(Math.log10(brut))), pas = [1,2,5,10].map(k=>k*p10).find(k=>k>=brut);
+  const lo = Math.floor(Math.min(0,...vals)/pas)*pas, hi = Math.ceil(Math.max(0,...vals)/pas)*pas || pas;
+  const y = v => m.t + (hi - v)/(hi - lo)*ih, x = i => m.l + (pts.length>1 ? i/(pts.length-1)*iw : iw/2);
+  let s = "";
+  for(let v=lo; v<=hi+pas/2; v+=pas){ s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#EEEBE4"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v).toLocaleString("fr-FR")} €</text>`; }
+  s += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="#8E8A80" stroke-dasharray="4 4"/>`;
+  s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" points="${pts.map((p,i)=>`${x(i)},${y(p.v)}`).join(" ")}"/>`;
+  const dernier = pts[pts.length-1];
+  s += `<circle cx="${x(pts.length-1)}" cy="${y(dernier.v)}" r="5" fill="var(--ink)" stroke="#fff" stroke-width="2"/>`;
+  const zone = iw/Math.max(1,pts.length-1);
+  pts.forEach((p,i)=>{ s += `<rect x="${x(i)-zone/2}" y="${m.t}" width="${zone}" height="${ih}" fill="transparent" data-tip="${esc(p.tip)}" data-cx="${x(i)}" data-cy="${y(p.v)}"/>`; });
+  s += `<circle class="curseur" r="5" fill="var(--ink)" stroke="#fff" stroke-width="2" style="display:none"/>`;
+  return `<div class="graph"><h3>Évolution du solde (€)</h3><p class="sous">Gain ou perte cumulé, pari après pari, avec un budget de ${budget.toLocaleString("fr-FR")} €. La ligne pointillée marque 0 €.</p><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution du solde cumulé en euros">${s}</svg><div class="bulle"></div></div>`;
+}
+let largeurPrec = largeurGraph();
+window.addEventListener("resize", ()=>{ const l = largeurGraph(); if(l!==largeurPrec){ largeurPrec = l; if(onglet==="paris") draw(); } });
+// Bulles d'aide au survol des graphiques
+document.addEventListener("pointermove", e=>{
+  document.querySelectorAll(".graph .bulle").forEach(b=>b.style.opacity=0);
+  document.querySelectorAll(".graph .curseur").forEach(c=>c.style.display="none");
+  const r = e.target.closest && e.target.closest("[data-tip]"); if(!r) return;
+  const g = r.closest(".graph"), b = g.querySelector(".bulle"), box = g.getBoundingClientRect();
+  b.textContent = r.dataset.tip; b.style.opacity = 1;
+  const x = Math.min(e.clientX - box.left + 12, box.width - 250);
+  b.style.left = Math.max(8, x) + "px"; b.style.top = (e.clientY - box.top - 10) + "px";
+  const c = g.querySelector(".curseur"); if(c && r.dataset.cx){ c.setAttribute("cx", r.dataset.cx); c.setAttribute("cy", r.dataset.cy); c.style.display = ""; }
+});
+
+const RENDER = {une:renderUne, scores:renderScores, classements:renderClassements, calendrier:renderCalendrier, stats:renderStats, joueurs:renderJoueurs, paris:renderParis};
+let onglet = "une";
+function draw(){ document.getElementById("p-"+onglet).innerHTML = RENDER[onglet](); }
+function setFiltre(c){
+  filtre = c;
+  document.querySelectorAll(".filters .chip").forEach(b=>b.setAttribute("aria-pressed", b.dataset.c===c));
+  draw();
+}
+function setOnglet(t){
+  onglet = t;
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===t));
+  document.querySelectorAll(".panel").forEach(p=>p.hidden = p.id!=="p-"+t);
+  draw();
+  try{ history.replaceState(null,"","#"+t); }catch(e){}
+}
+(function init(){
+  if(DATA.maj){
+    const [d,t] = DATA.maj.split(/[ T]/);
+    document.getElementById("maj").textContent = `Mis à jour le ${dateLongue(d).toLowerCase()}${t?` à ${t.slice(0,5).replace(":"," h ")}`:""}`;
+  }
+  const comps = ORDER.filter(c => [DATA.scores,DATA.classements,DATA.calendrier,DATA.statistiques,DATA.articles,DATA.passeurs||[],DATA.paris||[]].some(l=>l.some(r=>r.competition===c)));
+  document.getElementById("filters").innerHTML =
+    `<button class="chip" data-c="ALL" aria-pressed="true">Toutes</button>` +
+    comps.map(c=>`<button class="chip" data-c="${c}" aria-pressed="false"><span class="dot" style="background:${col(c)}"></span>${esc(nomComp(c))}</button>`).join("");
+  document.getElementById("filters").addEventListener("click", e=>{ const b=e.target.closest(".chip"); if(b) setFiltre(b.dataset.c); });
+  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click", ()=>{ setOnglet(b.dataset.tab); b.scrollIntoView({block:"nearest", inline:"center", behavior:"smooth"}); }));
+  // Dégradé à droite de la barre d'onglets tant qu'il reste des onglets à faire défiler (mobile)
+  const barre = document.querySelector("nav.tabs .wrap"), nav = document.querySelector("nav.tabs");
+  const majFondu = () => nav.style.setProperty("--fade", barre.scrollLeft + barre.clientWidth < barre.scrollWidth - 4 ? 1 : 0);
+  barre.addEventListener("scroll", majFondu, {passive:true}); window.addEventListener("resize", majFondu); majFondu();
+  // Onglets masqués quand ils n'ont rien à montrer (le site n'affiche jamais de trou)
+  const masquer = t => { const b=document.querySelector(`.tab[data-tab="${t}"]`); if(b) b.hidden = true; delete RENDER[t]; };
+  if(!DATA.buteurs.length && !(DATA.passeurs||[]).length) masquer("joueurs");
+  if(!(DATA.paris||[]).length && !(DATA.historique||[]).length) masquer("paris");
+  if(DATA.mode==="paris"){
+    // Site réduit aux paris : on ne garde que l'onglet Paris
+    for(const k of Object.keys(RENDER)) if(k!=="paris") masquer(k);
+    setOnglet("paris");
+    return;
+  }
+  const h = location.hash.slice(1);
+  setOnglet(RENDER[h] ? h : "une");
+})();
+</script>
+</body>
+</html>
