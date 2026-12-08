@@ -217,6 +217,14 @@ def proba_book(c):
         parts = {"1": ["1"], "N": ["N"], "2": ["2"], "1N": ["1", "N"], "N2": ["N", "2"], "12": ["1", "2"]}
         if sel in parts:
             return 100 * sum(inv[k] for k in parts[sel]) / tot, "marge retirée exactement"
+    # Marchés à deux issues (plus/moins, les deux équipes marquent) : si les deux cotes du même
+    # bookmaker sont données dans cotes_marche, la marge est retirée exactement (ajout du 08/12).
+    paires = {"+1.5": "-1.5", "-1.5": "+1.5", "+2.5": "-2.5", "-2.5": "+2.5", "+3.5": "-3.5", "-3.5": "+3.5",
+              "BTTS_oui": "BTTS_non", "BTTS_non": "BTTS_oui"}
+    sel = c.get("selection")
+    if c.get("type") == "resultat" and sel in paires and nombre(marche.get(sel)) and nombre(marche.get(paires[sel])):
+        a, b = 1 / nombre(marche[sel]), 1 / nombre(marche[paires[sel]])
+        return 100 * a / (a + b), "marge retirée exactement"
     if c.get("type") == "mma" and c.get("selection") in ("1", "2") and all(nombre(marche.get(k)) for k in ("1", "2")):
         inv = {k: 1 / nombre(marche[k]) for k in ("1", "2")}
         return 100 * inv[c["selection"]] / sum(inv.values()), "marge retirée exactement"
@@ -247,10 +255,16 @@ def proba_modele(m, c):
     return None
 
 
+def de(nom):
+    """« de Lens », « d'Elche » : élision devant une voyelle ou un h muet (retour de l'agent Site du 05/12)."""
+    n = str(nom or "")
+    return ("d'" if n[:1].lower() in "aeiouyhéèêâîôûàœ" else "de ") + n
+
+
 def libelle(c):
     t, s, dom, ext = c.get("type"), str(c.get("selection", "")), c.get("domicile"), c.get("exterieur")
     if t == "resultat":
-        return {"1": f"Victoire de {dom}", "N": "Match nul", "2": f"Victoire de {ext}",
+        return {"1": f"Victoire {de(dom)}", "N": "Match nul", "2": f"Victoire {de(ext)}",
                 "1N": f"{dom} ou nul", "N2": f"{ext} ou nul", "12": f"{dom} ou {ext} (pas de nul)",
                 "+1.5": "Plus de 1,5 but", "+2.5": "Plus de 2,5 buts", "-2.5": "Moins de 2,5 buts",
                 "-3.5": "Moins de 3,5 buts", "BTTS_oui": "Les deux équipes marquent",
@@ -261,7 +275,7 @@ def libelle(c):
         return f"{s} passeur décisif"
     if t == "mma":
         f1, f2 = dom, ext
-        return {"1": f"Victoire de {f1}", "2": f"Victoire de {f2}",
+        return {"1": f"Victoire {de(f1)}", "2": f"Victoire {de(f2)}",
                 "1_KO": f"{f1} gagne par KO/TKO", "2_KO": f"{f2} gagne par KO/TKO",
                 "1_SOUMISSION": f"{f1} gagne par soumission", "2_SOUMISSION": f"{f2} gagne par soumission",
                 "1_DECISION": f"{f1} gagne aux points", "2_DECISION": f"{f2} gagne aux points",
@@ -343,7 +357,8 @@ def evaluer(src, cand, dst):
         mise = round(min(mise_max, max(0.25, 100 * kelly / 4)), 2)
         retenus.append({
             "passage": passage, "categorie": cat, "sport": "mma" if c.get("type") == "mma" or c.get("competition") == "MMA" else "foot",
-            "type": c.get("type"), "competition": c.get("competition"), "evenement": c.get("evenement", ""),
+            "type": c.get("type"),
+            "competition": "+".join(dict.fromkeys([s.get("competition") or c.get("competition") for s in c.get("selections")])) if c.get("type") == "combine" and c.get("selections") else c.get("competition"), "evenement": c.get("evenement", ""),
             "match": f"{c.get('domicile')} - {c.get('exterieur')}", "date": c["date"], "heure_paris": c["heure"],
             "pari": libelle(c), "cote": f"{cote:.2f}", "bookmaker": c.get("bookmaker"),
             "proba_book": f"{pb:.0f}", "proba_agent": f"{pa:.0f}", "value": f"{value * 100:.0f}",
@@ -426,6 +441,7 @@ def bilan(src, prec, dst):
             i, j = int(sc["score_dom"]), int(sc["score_ext"])
             pari = p.get("pari", "")
             reg = {f"Victoire de {dom}": i > j, "Match nul": i == j, f"Victoire de {ext}": i < j,
+                   f"Victoire {de(dom)}": i > j, f"Victoire {de(ext)}": i < j,
                    f"{dom} ou nul": i >= j, f"{ext} ou nul": i <= j, f"{dom} ou {ext} (pas de nul)": i != j,
                    "Plus de 1,5 but": i + j >= 2, "Plus de 2,5 buts": i + j >= 3, "Moins de 2,5 buts": i + j <= 2,
                    "Moins de 3,5 buts": i + j <= 3, "Les deux équipes marquent": i > 0 and j > 0,
