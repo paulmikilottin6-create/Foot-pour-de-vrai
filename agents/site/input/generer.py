@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Génère docs/index.html à partir des données du Google Sheets.
 
-Usage : python3 agents/site/input/generer.py donnees.json docs/index.html
+Usage : python3 agents/site/input/generer.py donnees.json docs/index.html [--paris-seulement]
+(--paris-seulement : site réduit à l'onglet « Paris de la semaine » et à son historique)
 
 donnees.json contient la valeur `maj` (date et heure de la collecte, lue dans Sources!D2)
 et, pour chaque onglet, les valeurs brutes lues avec le connecteur Google Sheets,
@@ -37,7 +38,8 @@ def lignes(valeurs):
     return out
 
 
-def main(src, dst):
+def main(src, dst, *options):
+    paris_seulement = "--paris-seulement" in options
     brut = json.loads(Path(src).read_text(encoding="utf-8"))
     data = {"maj": brut.get("maj", "")}
     for onglet, cle in ONGLETS.items():
@@ -45,11 +47,17 @@ def main(src, dst):
 
     # Contrôles avant publication
     problemes = []
-    for cle in ONGLETS.values():
-        if cle not in ("buteurs", "passeurs", "paris", "historique") and not data[cle]:
-            problemes.append(f"onglet vide : {cle}")
-    if not any(a.get("type") == "grand" for a in data["articles"]):
-        problemes.append("aucun grand article")
+    if paris_seulement:
+        # Site réduit aux paris : seuls les onglets Paris et Historique_paris sont affichés
+        data["mode"] = "paris"
+        if not data["paris"]:
+            problemes.append("aucun pari dans l'onglet Paris")
+    else:
+        for cle in ONGLETS.values():
+            if cle not in ("buteurs", "passeurs", "paris", "historique") and not data[cle]:
+                problemes.append(f"onglet vide : {cle}")
+        if not any(a.get("type") == "grand" for a in data["articles"]):
+            problemes.append("aucun grand article")
     for a in data["articles"]:
         if MOTS_INTERDITS.search(" ".join(str(a.get(k, "")) for k in ("titre", "chapeau", "texte"))):
             problemes.append(f"mot interdit dans l'article : {a.get('titre')}")
@@ -75,4 +83,4 @@ def main(src, dst):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:])

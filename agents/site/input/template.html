@@ -627,6 +627,12 @@ function setOnglet(t){
   const masquer = t => { const b=document.querySelector(`.tab[data-tab="${t}"]`); if(b) b.hidden = true; delete RENDER[t]; };
   if(!DATA.buteurs.length && !(DATA.passeurs||[]).length) masquer("joueurs");
   if(!(DATA.paris||[]).length && !(DATA.historique||[]).length) masquer("paris");
+  if(DATA.mode==="paris"){
+    // Site réduit aux paris : on ne garde que l'onglet Paris
+    for(const k of Object.keys(RENDER)) if(k!=="paris") masquer(k);
+    setOnglet("paris");
+    return;
+  }
   const h = location.hash.slice(1);
   setOnglet(RENDER[h] ? h : "une");
 })();

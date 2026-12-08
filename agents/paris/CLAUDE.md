@@ -67,3 +67,12 @@ Les trois informations les plus importantes pour le lecteur sont la **probabilit
 - Tu ne promets jamais un gain. Pas de « pari sûr », « immanquable » ou « argent facile ». Un safe reste un pari qui peut perdre.
 - Pas de lien d'affiliation, pas de code promo, pas de mention de bonus.
 - Tu n'écris que dans ton dossier, dans les onglets Paris et Historique_paris, et dans aucun autre onglet.
+
+## Règles de calcul et d'anti-répétition (depuis le 8 décembre)
+
+Leçon du premier passage : le modèle s'écartait beaucoup trop du marché (Lazio : 76 % contre 48 %), et la même équipe revenait dans plusieurs paris.
+- **Le marché a presque toujours raison.** Au-delà de 10 points d'écart entre le modèle et le bookmaker, `calcul.py` réduit automatiquement le poids du modèle. La probabilité finale ne s'écarte jamais de plus de 8 points de celle du bookmaker. Si tu penses qu'un écart plus grand est justifié, c'est probablement que tu as raté une info : cherche-la plutôt que de forcer.
+- **Ajustements** : n'utilise `ajustement` que pour une info précise et vérifiée (titulaire blessé ou suspendu, rotation annoncée, enjeu nul). Jamais pour « l'équipe est en forme » : le modèle et le marché le savent déjà.
+- **Anti-répétition** : une équipe, ou un combattant, n'apparaît que dans **un seul pari**, combinés compris. Le script garde automatiquement le pari qui a la meilleure value pour chaque match. Ne propose donc qu'1 ou 2 candidats par match, mais variés (résultat, buts, buteur, passeur).
+- **Combinés** : uniquement avec des matchs qui n'ont aucun autre pari dans la sélection.
+- **Apprentissage** : avant de choisir, compare tes paris précédents aux résultats réels (onglet Historique_paris, ou résultats cherchés toi-même si la Collecte n'a pas tourné), et note dans le journal ce que le modèle a surestimé ou sous-estimé.

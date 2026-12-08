@@ -54,6 +54,8 @@ from zoneinfo import ZoneInfo
 from pathlib import Path
 
 POIDS_MODELE = 0.5   # probabilité agent = 50 % modèle + 50 % marché (sans marge), avant ajustement
+ECART_SEUIL = 10     # au-delà de 10 points d'écart modèle/marché, le poids du modèle diminue (le modèle se trompe plus souvent que le marché)
+ECART_MAX = 8        # la proba finale de l'agent ne s'écarte jamais de plus de 8 points de celle du bookmaker
 # Cadence de référence vers laquelle on ramène les joueurs (les tops 10 surperforment souvent sur un petit échantillon)
 CADENCE_REF = {"buts": 0.30, "passes": 0.20}
 MARGE_DEFAUT = {"resultat": 0.06, "buteur": 0.12, "passeur": 0.15, "combine": 0.12, "mma": 0.05}
@@ -308,7 +310,14 @@ def evaluer(src, cand, dst):
         if c.get("type") == "mma" and pm is None:
             alertes.append(f"REJET {nom} : combat de MMA sans proba_manuelle")
             continue
-        base = (POIDS_MODELE * pm + (1 - POIDS_MODELE) * pb) if pm is not None else manuelle
+        if pm is not None:
+            ecart = abs(pm - pb)
+            poids = POIDS_MODELE if ecart <= ECART_SEUIL else POIDS_MODELE * ECART_SEUIL / ecart
+            base = poids * pm + (1 - poids) * pb
+            if ecart > ECART_SEUIL:
+                alertes.append(f"PRUDENCE {nom} : modèle {pm:.0f} % contre marché {pb:.0f} % — poids du modèle réduit à {poids:.0%}")
+        else:
+            base = manuelle
         aj = nombre(c.get("ajustement"), 0.0)
         if abs(aj) > 10:
             alertes.append(f"AVERTISSEMENT {nom} : ajustement de {aj} ramené à ±10 points")
@@ -317,6 +326,8 @@ def evaluer(src, cand, dst):
             alertes.append(f"REJET {nom} : ajustement ou proba manuelle sans justification")
             continue
         pa = max(0.5, min(97.0, base + aj))
+        if abs(pa - pb) > ECART_MAX:
+            pa = pb + ECART_MAX * (1 if pa > pb else -1)
         value = pa / 100 * cote - 1
         cmin, cmax, pmin, mise_max, risque = CATEGORIES[cat]
         if not cmin <= cote <= cmax:
@@ -338,6 +349,7 @@ def evaluer(src, cand, dst):
             "proba_book": f"{pb:.0f}", "proba_agent": f"{pa:.0f}", "value": f"{value * 100:.0f}",
             "risque": risque, "mise_pct": f"{mise:g}", "analyse": c.get("analyse", ""), "sources": c.get("sources", ""),
             "statut": "en_attente", "resultat_reel": "",
+            "_equipes": sorted({e for e in ([c.get("domicile"), c.get("exterieur")] + [x for s in c.get("selections", []) for x in (s.get("domicile"), s.get("exterieur"))]) if e}),
             "_detail": {"modele": None if pm is None else round(pm, 1), "manuelle": manuelle, "ajustement": aj,
                         "marge": note_marge, "kelly_entier": round(kelly * 100, 2)},
         })
@@ -347,18 +359,23 @@ def evaluer(src, cand, dst):
     # Passage du lundi : pas de minimum, on publie ce qui est valable.
     vendredi = maintenant.weekday() in (4, 5, 6)
     retenus.sort(key=lambda r: (list(QUOTA).index(r["categorie"]), -float(r["value"])))
-    final, vus = [], set()
-    for r in retenus:
-        cle = (r["match"], r["pari"])
-        if cle in vus:
+    # ANTI-RÉPÉTITION : une équipe (ou un combattant) n'apparaît que dans UN seul pari, combinés compris.
+    # Pour chaque match, on garde le pari qui a la meilleure value.
+    final, equipes_prises = [], set()
+    for r in sorted(retenus, key=lambda r: -float(r["value"])):
+        if equipes_prises & set(r["_equipes"]):
             continue
-        final.append(r); vus.add(cle)
+        final.append(r); equipes_prises |= set(r["_equipes"])
+    final.sort(key=lambda r: (list(QUOTA).index(r["categorie"]), r["date"], r["heure_paris"]))
+    for r in final:
+        r.pop("_equipes", None)
     nb_mma = sum(1 for r in final if r["sport"] == "mma")
     if any(c.get("type") == "mma" for c in candidats) and nb_mma < MMA_OBJECTIF:
         alertes.append(f"MANQUE : {nb_mma} pari(s) MMA sur l'objectif de {MMA_OBJECTIF} — cherche d'autres combats ou des paris fun/hyperfun (méthode de victoire, outsider, combat à la décision ou non)")
     nb_ldc = sum(1 for r in final if r["competition"] == "LDC")
-    if any(c.get("competition") == "LDC" for c in candidats) and nb_ldc < 15:
-        alertes.append(f"INFO : {nb_ldc} pari(s) sur la journée de Ligue des champions (objectif : au moins 15 quand une journée a lieu dans la fenêtre)")
+    matchs_ldc = {f"{c.get('domicile')} - {c.get('exterieur')}" for c in candidats if c.get("competition") == "LDC" and c.get("type") != "combine"}
+    if matchs_ldc and nb_ldc < len(matchs_ldc):
+        alertes.append(f"INFO : {nb_ldc} pari(s) Ligue des champions pour {len(matchs_ldc)} matchs étudiés (objectif : un pari par match quand il y a une value)")
     if vendredi:
         for cat, q in QUOTA.items():
             pris = sum(1 for r in final if r["categorie"] == cat)
