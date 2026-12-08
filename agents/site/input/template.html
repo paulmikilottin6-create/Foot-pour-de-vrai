@@ -152,6 +152,7 @@ tr.z-rel td.rk{border-left-color:var(--red)}
 .chiffres .risque{display:inline-block;font:700 13px/1 var(--text);padding:6px 10px;border-radius:999px;margin-top:6px;color:#fff;text-transform:capitalize}
 .chiffres .risque.faible{background:var(--safe)} .chiffres .risque.moyen{background:var(--fun)} .chiffres .risque.eleve{background:var(--hyperfun)}
 .bet .plus-info{font-size:13px;color:var(--muted);margin:0}
+.bet .da{font-size:14px;margin:0;line-height:1.45}
 .bet .analyse{font-size:15px;margin:0}
 .bet .sources{margin-top:0}
 .vue-paris{display:flex;gap:8px;margin:18px 0 0}
@@ -451,6 +452,15 @@ function bilanParis(){
   };
   return `<div class="bilan">${bloc(joues,"Bilan depuis le début")}${CATS.map(([k,n])=>bloc(joues.filter(p=>p.categorie===k),n)).join("")}</div>`;
 }
+function dangerAvantage(p){
+  const pa = num(p.proba_agent), pb = num(p.proba_book), v = num(p.value);
+  if(pa===null) return "";
+  const perd = Math.round((100-pa)/10);
+  const ecart = pb!==null ? pa-pb : null;
+  const danger = pa>=70 ? "faible" : pa>=55 ? "modéré" : pa>=35 ? "élevé" : "très élevé";
+  return `<p class="da"><b>Danger ${danger}</b> : ce pari perd environ ${perd} fois sur 10${pa<50?", il perd plus souvent qu'il ne gagne":""}.</p>
+    <p class="da"><b>Avantage</b> : ${ecart!==null?`notre estimation est ${ecart>=0?"supérieure":"inférieure"} de ${Math.abs(ecart)} point${Math.abs(ecart)>1?"s":""} à celle du bookmaker`:"estimation propre à l'agent"}${v!==null?`, soit un gain espéré d'environ ${v>0?"+":""}${v} % de la mise sur le long terme`:""}.</p>`;
+}
 function carteParis(p){
   const r = String(p.risque||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   const quand = `${dateLongue(p.date)}${p.heure_paris?` à ${esc(p.heure_paris).replace(":"," h ")}`:""}`;
@@ -464,7 +474,8 @@ function carteParis(p){
       <div><span>Cote</span><b>${esc(decimal(p.cote))}</b><small>${esc(p.bookmaker)}</small></div>
       <div><span>Risque</span><span class="risque ${esc(r)}">${esc(p.risque)}</span></div>
     </div>
-    <p class="plus-info">Le bookmaker estime ${esc(p.proba_book)} %${v!==null?` · écart ${v>0?"+":""}${esc(p.value)} %`:""}${p.mise_pct?` · mise conseillée ${esc(decimal(p.mise_pct))} % du budget`:""}</p>
+    ${dangerAvantage(p)}
+    <p class="plus-info">Le bookmaker estime ${esc(p.proba_book)} %${p.mise_pct?` · mise conseillée ${esc(decimal(p.mise_pct))} % du budget`:""}</p>
     ${p.analyse?`<p class="analyse">${esc(p.analyse)}</p>`:""}
     ${sources(p.sources)}
   </article>`;
